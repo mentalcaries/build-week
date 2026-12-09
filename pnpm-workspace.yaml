@@ -1,0 +1,11 @@
+packages:
+  - '.'
+  - 'video'
+
+overrides:
+  '@babel/core': 7.29.13
+  '@babel/parser': 7.29.13
+
+engineStrict: true
+allowBuilds:
+  esbuild: true
