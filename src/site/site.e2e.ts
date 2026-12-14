@@ -1,0 +1,196 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+
+const pages = [
+	{ path: '/', title: /Build Week — Engineer/, heading: /ENGINEER,\s*NOT VIBE\s*CODER/i },
+	{ path: '/about', title: /What is Build Week/, heading: /Build something.\s*Together./i },
+	{ path: '/rules', title: /Competition rules/, heading: 'Competition rules' },
+	{
+		path: '/register',
+		title: /Registration opens soon/,
+		heading: /Registration\s*opens soon/i
+	}
+];
+
+for (const entry of pages) {
+	test(`serves ${entry.path} directly with no prototype controls or forms`, async ({ page }) => {
+		const response = await page.goto(entry.path);
+		expect(response?.status()).toBe(200);
+		await expect(page).toHaveTitle(entry.title);
+		await expect(page.getByRole('heading', { level: 1, name: entry.heading })).toBeVisible();
+		await expect(page.getByRole('link', { name: /Past winners/i })).toHaveCount(0);
+		await expect(page.getByText('FRONTEND PROTOTYPE')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: /Preview state/i })).toHaveCount(0);
+		await expect(page.locator('form, input, textarea, select')).toHaveCount(0);
+		expect(await page.evaluate(() => localStorage.getItem('build-week-prototype-v2'))).toBeNull();
+
+		// Every local page link in the release must resolve without a backend.
+		const links = await page
+			.locator('a[href^="/"]')
+			.evaluateAll((elements) => [
+				...new Set(elements.map((element) => element.getAttribute('href')!))
+			]);
+		for (const link of links) {
+			expect((await page.request.get(link)).status(), link).toBe(200);
+		}
+	});
+}
+
+test('registration stays coming soon even with a persisted prototype event', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			'build-week-prototype-v2',
+			'{"version":3,"activeEventId":"event-build-week"}'
+		);
+	});
+	await page.goto('/');
+	await page
+		.getByRole('link', { name: /^REGISTER/i })
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/register$/);
+	await expect(page.getByRole('heading', { name: /Registration\s*opens soon/i })).toBeVisible();
+	await expect(page.getByText('Event dates to be announced.')).toBeVisible();
+	await expect(page.locator('form, input')).toHaveCount(0);
+});
+
+test('theme preference persists without storing application data', async ({ page }) => {
+	await page.goto('/');
+	await page
+		.getByRole('banner')
+		.getByRole('button', { name: /Switch to light mode/i })
+		.click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	await page.reload();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['bw-theme']);
+});
+
+test('unpublished routes return real 404s rather than a SPA fallback or redirects', async ({
+	request
+}) => {
+	for (const path of [
+		'/admin',
+		'/admin/login',
+		'/admin/event',
+		'/judge',
+		'/judge/access',
+		'/access',
+		'/access/example-token',
+		'/register/team',
+		'/submit',
+		'/results',
+		'/results/example-token',
+		'/winners',
+		'/join',
+		'/why-build-week',
+		'/does-not-exist'
+	]) {
+		const response = await request.get(path, { maxRedirects: 0 });
+		expect(response.status(), path).toBe(404);
+		expect(response.headers()['location'], path).toBeUndefined();
+		expect(await response.text()).toContain('Page not found');
+	}
+});
+
+test('public page content is prerendered and usable without JavaScript', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	for (const entry of pages) {
+		await page.goto(entry.path);
+		await expect(page.getByRole('heading', { level: 1, name: entry.heading })).toBeVisible();
+	}
+	await page.goto('/');
+	for (const selector of [
+		'.hero-lede',
+		'.hero-actions',
+		'.manifesto-copy',
+		'.chapter-1 .chapter-copy > p:last-child',
+		'.chapter-2 .chapter-copy > p:last-child',
+		'.chapter-3 .chapter-copy > p:last-child'
+	]) {
+		expect(
+			await page.locator(selector).evaluate((element) => getComputedStyle(element).opacity)
+		).toBe('1');
+	}
+	await page
+		.getByRole('link', { name: /^REGISTER/i })
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/register$/);
+	await context.close();
+});
+
+test('keeps the public site inside mobile and short viewports', async ({ page }) => {
+	for (const viewport of [
+		{ width: 390, height: 844 },
+		{ width: 1280, height: 600 }
+	]) {
+		await page.setViewportSize(viewport);
+		for (const entry of pages) {
+			await page.goto(entry.path);
+			await expect
+				.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+				.toBe(true);
+		}
+		await page.goto('/');
+		for (const chapter of ['chapter-1', 'chapter-2', 'chapter-3']) {
+			const body = page.locator(`.${chapter} .chapter-copy > p:last-child`);
+			await body.scrollIntoViewIfNeeded();
+			await expect
+				.poll(() => body.evaluate((element) => getComputedStyle(element).opacity))
+				.toBe('1');
+			await expect(page.locator(`.${chapter} h2`)).toBeVisible();
+		}
+	}
+});
+
+test('desktop chapters still activate and reduced motion reveals all chapters', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await page.goto('/');
+	const top = await page
+		.locator('.standards-stage')
+		.evaluate((element) => (element as HTMLElement).offsetTop);
+	await page.evaluate((y) => window.scrollTo(0, y + innerHeight * 1.15), top);
+	await expect(page.locator('.chapter-2')).toHaveClass(/active/);
+	await page.evaluate(() => window.scrollBy(0, innerHeight * 1.5));
+	await expect(page.locator('.chapter-3')).toHaveClass(/active/);
+
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	for (const chapter of ['chapter-1', 'chapter-2', 'chapter-3']) {
+		const body = page.locator(`.${chapter} .chapter-copy > p:last-child`);
+		await body.scrollIntoViewIfNeeded();
+		await expect
+			.poll(() => body.evaluate((element) => getComputedStyle(element).opacity))
+			.toBe('1');
+	}
+});
+
+test('publishes only static launch pages and no mock application bundle', async () => {
+	const htmlFiles = (await readdir('build')).filter((name) => name.endsWith('.html')).sort();
+	expect(htmlFiles).toEqual([
+		'404.html',
+		'about.html',
+		'index.html',
+		'register.html',
+		'rules.html'
+	]);
+	expect(await readFile('build/register.html', 'utf8')).toContain('Event dates to be announced.');
+
+	async function checkBundles(directory: string): Promise<void> {
+		for (const entry of await readdir(directory, { withFileTypes: true })) {
+			const path = join(directory, entry.name);
+			if (entry.isDirectory()) await checkBundles(path);
+			else if (entry.name.endsWith('.js')) {
+				const content = await readFile(path, 'utf8');
+				expect(content, path).not.toContain('build-week-prototype-v2');
+				expect(content, path).not.toContain('organiser@example.com');
+				expect(content, path).not.toContain('judge@example.com');
+			}
+		}
+	}
+	await checkBundles('build/_app');
+});

@@ -11,20 +11,27 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "prettier --check . && eslint .",
+		"dev:prototype": "vite dev --config vite.prototype.config.ts",
+		"build:prototype": "vite build --config vite.prototype.config.ts",
+		"preview:prototype": "vite preview --config vite.prototype.config.ts",
+		"deploy": "pnpm build && wrangler deploy",
+		"sync": "svelte-kit sync --config vite.prototype.config.ts",
+		"prepare": "pnpm sync",
+		"check": "pnpm sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "pnpm sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "pnpm sync && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest --run",
 		"test:unit:watch": "vitest",
 		"test": "pnpm test:unit && pnpm test:e2e",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"test:e2e:prototype": "playwright test --config playwright.prototype.config.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/adapter-auto": "^8.0.1",
+		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/forms": "^0.5.11",
@@ -43,11 +50,15 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.72.2",
 		"vite": "^8.3.8",
-		"vitest": "^5.1.0"
+		"vitest": "^5.1.0",
+		"wrangler": "^4.173.1"
 	},
 	"dependencies": {
+		"@fontsource-variable/bricolage-grotesque": "^5.3.1",
 		"@fontsource/chakra-petch": "^5.3.1",
 		"@fontsource/ibm-plex-mono": "^5.3.2",
-		"@lucide/svelte": "^1.88.0"
+		"@fontsource/ibm-plex-sans": "^5.3.1",
+		"@lucide/svelte": "^1.88.0",
+		"marked": "^18.4.1"
 	}
 }

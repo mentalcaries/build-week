@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
 	testDir: 'src',
-	testMatch: '**/*.e2e.{ts,js}',
+	testMatch: 'site/**/*.e2e.ts',
 	fullyParallel: true,
 	timeout: 45_000,
 	expect: { timeout: 8_000 },
@@ -10,9 +10,9 @@ export default defineConfig({
 		baseURL: 'http://127.0.0.1:4173'
 	},
 	webServer: {
-		command: 'pnpm build && pnpm preview --host 127.0.0.1',
+		command: 'pnpm build && pnpm exec wrangler dev --local --ip 127.0.0.1 --port 4173',
 		url: 'http://127.0.0.1:4173',
-		reuseExistingServer: !process.env.CI,
+		reuseExistingServer: false,
 		timeout: 120_000
 	}
 });
