@@ -56,8 +56,15 @@ test('registration stays coming soon even with a persisted prototype event', asy
 	await expect(panel).toContainText('event.pending');
 	const cursor = page.locator('#landing-title .terminal-cursor');
 	await expect(cursor).toHaveCSS('animation-name', 'terminal-cursor-blink');
+	const editor = page.getByTestId('code-build-panel');
+	await expect(editor).toBeVisible();
+	const code = editor.locator('.code-viewport');
+	const initialCode = await code.innerText();
+	await expect.poll(() => code.innerText()).not.toBe(initialCode);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await expect(cursor).toHaveCSS('animation-name', 'none');
+	await expect(code).toContainText('export async function run');
+	await expect(editor.locator('.caret')).toHaveCount(0);
 	await expect(page.locator('form, input')).toHaveCount(0);
 });
 

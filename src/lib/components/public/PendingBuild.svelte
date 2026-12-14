@@ -3,6 +3,7 @@
 	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import EventStatus from '#lib/components/ui/EventStatus.svelte';
 	import { pendingBuild as content } from '#lib/content/events.js';
+	import CodeBuildPanel from './CodeBuildPanel.svelte';
 </script>
 
 <section class="shell py-10 lg:py-14" aria-labelledby="landing-title">
@@ -20,6 +21,9 @@
 				<li>{content.dates}</li>
 				<li>{content.scope}</li>
 			</ul>
+			<div class="mt-7">
+				<CodeBuildPanel />
+			</div>
 			<p class="mt-7 text-sm leading-6 whitespace-pre-line text-muted">{content.guidance}</p>
 			<p class="mt-6 text-xs text-secondary">{content.signature}</p>
 		</div>
