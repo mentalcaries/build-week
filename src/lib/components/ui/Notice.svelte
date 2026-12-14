@@ -13,21 +13,24 @@
 	} = $props();
 
 	const Icon = $derived(tone === 'success' ? CheckCircle2 : tone === 'info' ? Info : TriangleAlert);
+	const toneClasses = $derived(
+		{
+			info: 'border-info-border bg-info-surface text-info',
+			success: 'border-success-border bg-success-surface text-success',
+			danger: 'border-danger-border bg-danger-surface text-danger',
+			warning: 'border-warning-border bg-warning-surface text-warning'
+		}[tone]
+	);
 </script>
 
 <div
-	class:border-danger-border={tone === 'danger'}
-	class:bg-danger-surface={tone === 'danger'}
-	class:text-danger={tone === 'danger'}
-	class:border-accent={tone === 'success' || tone === 'warning'}
-	class:bg-selected={tone === 'success' || tone === 'warning'}
-	class="flex items-start gap-3 border border-line bg-bar px-4 py-3 text-[14px] leading-relaxed text-muted"
+	class="flex items-start gap-3 border px-4 py-3 text-[14px] leading-relaxed {toneClasses}"
 	role={tone === 'danger' ? 'alert' : 'status'}
 >
-	<Icon size={15} strokeWidth={1.6} class="mt-0.5 shrink-0" aria-hidden="true" />
-	<div>
+	<Icon size={16} strokeWidth={1.7} class="mt-0.5 shrink-0" aria-hidden="true" />
+	<div class="text-muted">
 		{#if title}
-			<strong class="mb-1 block font-medium text-ink">{title}</strong>
+			<strong class="mb-1 block font-semibold text-ink">{title}</strong>
 		{/if}
 		{@render children()}
 	</div>

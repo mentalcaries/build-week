@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 
 	let { target, compact = false }: { target: string; compact?: boolean } = $props();
 	let now = $state(Date.now());
@@ -34,7 +35,9 @@
 	aria-label="Countdown to the next build"
 >
 	{#if parts.complete}
-		<p class="font-display text-xl font-semibold text-accent uppercase">Build start reached_</p>
+		<p class="font-display text-xl font-semibold text-accent uppercase">
+			Build start reached<BlinkingCursor />
+		</p>
 		<p class="mt-2 text-[13px] text-muted">
 			The organiser controls registration separately. This countdown never opens it automatically.
 		</p>
