@@ -94,7 +94,7 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 			'A week to build something of your own, together. The next community hackathon hasn’t been announced yet.',
 		duration: 'build.duration  =  one week',
 		scope: 'build.scope     =  your choice',
-		guidance: 'Join with your team or ask to be matched\nwhen registration opens.',
+		guidance: 'Join with your team or come solo\nwhen registration opens.',
 		signature: '// waiting for the next build',
 		filename: 'event.pending',
 		panel: {
@@ -104,6 +104,11 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 			action: 'none'
 		}
 	}
+};
+
+export const pendingBuild: EventPageCopy = {
+	...copy.tba,
+	dates: 'build.dates     =  to be announced'
 };
 
 export function resolvePublicState(event: EventConfig): PublicEventState {
@@ -130,7 +135,7 @@ export function eventCopy(
 					? 'registration    =  closed'
 					: state === 'complete'
 						? `build.event_dates     =  ${date} – ${end}`
-						: 'build.event_dates     =  to be announced';
+						: pendingBuild.dates;
 
 	return {
 		...base,

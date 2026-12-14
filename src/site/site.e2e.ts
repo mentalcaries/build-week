@@ -9,7 +9,7 @@ const pages = [
 	{
 		path: '/register',
 		title: /Registration opens soon/,
-		heading: /Registration\s*opens soon/i
+		heading: /NEXT BUILD\.\s*COMING\s*SOON/i
 	}
 ];
 
@@ -50,8 +50,14 @@ test('registration stays coming soon even with a persisted prototype event', asy
 		.first()
 		.click();
 	await expect(page).toHaveURL(/\/register$/);
-	await expect(page.getByRole('heading', { name: /Registration\s*opens soon/i })).toBeVisible();
-	await expect(page.getByText('Event dates to be announced.')).toBeVisible();
+	await expect(page.getByRole('heading', { name: /NEXT BUILD\.\s*COMING\s*SOON/i })).toBeVisible();
+	await expect(page.getByText(/build\.dates\s*=\s*to be announced/)).toBeVisible();
+	const panel = page.getByRole('complementary', { name: 'No event scheduled yet' });
+	await expect(panel).toContainText('event.pending');
+	const cursor = page.locator('#landing-title .terminal-cursor');
+	await expect(cursor).toHaveCSS('animation-name', 'terminal-cursor-blink');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect(cursor).toHaveCSS('animation-name', 'none');
 	await expect(page.locator('form, input')).toHaveCount(0);
 });
 
@@ -178,7 +184,7 @@ test('publishes only static launch pages and no mock application bundle', async 
 		'register.html',
 		'rules.html'
 	]);
-	expect(await readFile('build/register.html', 'utf8')).toContain('Event dates to be announced.');
+	expect(await readFile('build/register.html', 'utf8')).toContain('No event scheduled yet');
 
 	async function checkBundles(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {

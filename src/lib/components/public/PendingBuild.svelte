@@ -1,0 +1,49 @@
+<script lang="ts">
+	import { CalendarClock } from '@lucide/svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
+	import EventStatus from '#lib/components/ui/EventStatus.svelte';
+	import { pendingBuild as content } from '#lib/content/events.js';
+</script>
+
+<section class="shell py-10 lg:py-14" aria-labelledby="landing-title">
+	<div class="grid items-start gap-10 lg:grid-cols-[1.24fr_1fr] lg:gap-16">
+		<div class="min-w-0">
+			<EventStatus status={content.status} />
+			<h1 id="landing-title" class="display-title mt-6 whitespace-pre-line text-ink">
+				{content.headline.replace(/_$/, '')}<BlinkingCursor />
+			</h1>
+			<p class="mt-7 text-base leading-[1.7] text-muted">{content.introduction}</p>
+			<ul
+				class="mt-6 space-y-3 border-y border-line py-5 text-[13px] text-muted *:whitespace-pre-wrap"
+			>
+				<li class="text-accent">{content.duration}</li>
+				<li>{content.dates}</li>
+				<li>{content.scope}</li>
+			</ul>
+			<p class="mt-7 text-sm leading-6 whitespace-pre-line text-muted">{content.guidance}</p>
+			<p class="mt-6 text-xs text-secondary">{content.signature}</p>
+		</div>
+		<aside class="min-w-0 border border-line" aria-labelledby="pending-title">
+			<div class="bg-surface px-6 py-4 text-[13px] text-secondary">{content.filename}</div>
+			<div class="p-6 sm:p-7">
+				<CalendarClock class="text-accent" size={32} strokeWidth={1.7} aria-hidden="true" />
+				<h2
+					id="pending-title"
+					class="mt-6 font-display text-[28px] leading-tight font-semibold text-ink"
+				>
+					{content.panel.heading}
+				</h2>
+				<p class="mt-6 text-sm leading-6 text-muted">{content.panel.explanation}</p>
+				<p class="mt-6 text-xs text-muted">// registration is not open yet</p>
+			</div>
+		</aside>
+	</div>
+</section>
+
+<style>
+	.display-title {
+		font-size: clamp(2rem, 11vw, 4rem);
+		letter-spacing: normal;
+		line-height: 1.05;
+	}
+</style>
