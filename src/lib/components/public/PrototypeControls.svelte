@@ -10,7 +10,7 @@
 	const currentState = $derived(resolvePublicState(buildWeek.event));
 </script>
 
-<div class="fixed right-3 bottom-3 z-40 max-w-[calc(100vw-24px)] sm:right-5 sm:bottom-5">
+<div class="shell flex justify-end pb-4">
 	{#if open}
 		<div class="w-[310px] border border-accent bg-surface">
 			<div class="flex items-center justify-between border-b border-line bg-bar px-3 py-2.5">

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowUpRight, Check, CornerDownRight } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { buildWeek } from '#lib/services/mock-build-week.svelte.js';
 	import type { EntryType } from '#lib/types.js';
@@ -67,7 +68,7 @@
 		</div>
 		<p class="machine-label mb-2 text-accent">registration.received</p>
 		<h2 class="font-display text-[28px] leading-none font-semibold text-ink uppercase">
-			You’re registered_
+			You’re registered<BlinkingCursor />
 		</h2>
 		<p class="mt-4 text-[15px] leading-relaxed text-muted">
 			{#if mode === 'solo'}
@@ -104,10 +105,10 @@
 					<span class:text-accent={mode === 'solo'} class="font-mono">
 						{mode === 'solo' ? '(●)' : '( )'}
 					</span>
-					Join solo
+					Match me
 				</span>
 				<span class="mt-1 block pl-6 text-[12px] leading-relaxed text-muted">
-					Match me with a team
+					The organiser will find you a team
 				</span>
 			</label>
 
@@ -205,7 +206,8 @@
 				</div>
 			{:else}
 				<div class="border border-line bg-canvas px-4 py-3 text-[13px] leading-relaxed text-muted">
-					The organiser will place you in a team. You don’t need a team to register.
+					The organiser will match you with a team. Solo entries are not competition entries and
+					cannot submit until a team is assigned.
 				</div>
 			{/if}
 		</div>
@@ -215,7 +217,7 @@
 		</button>
 
 		<div class="mt-4 flex items-center justify-between gap-3 text-[12px] text-muted">
-			<span>* Required fields</span>
+			<a class="text-action" href={resolve('/(site)/rules')}>Competition rules</a>
 			<a class="text-action" href={resolve('/(site)/register/team')}>
 				Register whole team <ArrowUpRight size={10} aria-hidden="true" />
 			</a>

@@ -1,17 +1,20 @@
 <script lang="ts">
 	import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { buildWeek, isValidEmail } from '#lib/services/mock-build-week.svelte.js';
+	import type { ParticipantAccessLink } from '#lib/types.js';
 
 	let email = $state('');
 	let error = $state('');
 	let sent = $state(false);
+	let demoLink = $state<ParticipantAccessLink | null>(null);
 
-	const access = $derived(buildWeek.demoAccess);
-	const accessTeam = $derived(
-		access?.teamId ? buildWeek.teams.find((team) => team.id === access.teamId) : undefined
-	);
+	const accessTeam = $derived.by(() => {
+		const teamId = demoLink?.teamId;
+		return teamId ? buildWeek.teams.find((team) => team.id === teamId) : undefined;
+	});
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -21,7 +24,8 @@
 			document.querySelector<HTMLElement>('#access-email')?.focus();
 			return;
 		}
-		buildWeek.requestDemoAccess(email);
+		const result = buildWeek.requestParticipantLink(email);
+		demoLink = result.token ? buildWeek.getParticipantAccessLink(result.token) : null;
 		sent = true;
 		email = '';
 	}
@@ -41,7 +45,9 @@
 			<p class="machine-label mb-4 flex items-center gap-2 text-accent">
 				<ShieldCheck size={14} strokeWidth={1.7} aria-hidden="true" /> member access / no password required
 			</p>
-			<h1 class="display-title text-ink">YOUR TEAM.<br />YOUR<br />PROJECT_</h1>
+			<h1 class="display-title text-ink">
+				YOUR TEAM.<br />YOUR<br />PROJECT<BlinkingCursor />
+			</h1>
 			<p class="mt-6 max-w-[540px] text-[16px] leading-[1.7] text-muted">
 				Get a private link to your team’s submission form. Use the email address you registered
 				with—no new account needed.
@@ -73,7 +79,7 @@
 					<h2
 						class="font-display text-[clamp(1.6rem,4vw,2rem)] leading-none font-semibold text-ink"
 					>
-						Check your inbox_
+						Check your inbox<BlinkingCursor />
 					</h2>
 					<p class="mt-4 text-[15px] leading-relaxed text-muted">
 						If this email belongs to a registered team, a submission link is on its way. The same
@@ -82,23 +88,22 @@
 
 					<div class="mt-6 border border-dashed border-secondary/60 bg-canvas px-4 py-4">
 						<p class="machine-label mb-2 text-secondary">prototype shortcut</p>
-						{#if accessTeam}
+						{#if demoLink}
 							<p class="mb-3 text-[13px] leading-relaxed text-muted">
-								No email will be sent. Continue as <span class="text-ink">{access?.name}</span> for
-								<span class="text-ink">{accessTeam.name}</span> to preview the team-scoped submission
-								flow.
+								No email will be sent. Continue as <span class="text-ink">{demoLink.name}</span> for
+								<span class="text-ink">{accessTeam?.name ?? 'your team'}</span> to preview the team-scoped
+								submission flow. This demo link expires after 15 minutes and can only be used once.
 							</p>
 							<a
-								href={resolve('/(site)/access/[token]', { token: 'demo-link' })}
+								href={resolve('/(site)/access/[token]', { token: demoLink.token })}
 								class="text-action text-accent"
 							>
 								Open demo link <ArrowRight size={12} aria-hidden="true" />
 							</a>
 						{:else}
 							<p class="text-[13px] leading-relaxed text-muted">
-								No email will be sent. <span class="text-ink">{access?.name}</span> is registered but
-								does not have a team assignment yet. The organiser must place them in a team before a
-								submission link can open.
+								No matching prototype registration was found. The production API returns the same
+								generic response for every email address.
 							</p>
 						{/if}
 					</div>

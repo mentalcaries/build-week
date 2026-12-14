@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowRight, CalendarClock, ShieldCheck } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Countdown from '#lib/components/ui/Countdown.svelte';
 	import type { EventConfig } from '#lib/types.js';
 	import { eventCopy, resolvePublicState } from '#lib/content/events.js';
@@ -32,7 +33,9 @@
 	<div class="px-5 py-6 sm:px-6 sm:py-7">
 		<h2 class="font-display text-[clamp(1.55rem,4vw,2rem)] leading-[1.05] font-semibold text-ink">
 			{content.panel.heading}
-			{#if content.panel.heading.endsWith('starts in')}<span class="text-accent">_</span>{/if}
+			{#if content.panel.heading.endsWith('starts in')}
+				<span class="text-accent"><BlinkingCursor /></span>
+			{/if}
 		</h2>
 
 		{#if viewState === 'upcoming' && countdownTarget}
@@ -54,15 +57,19 @@
 					// new registrations are closed
 				</p>
 			{/if}
+		{:else if viewState === 'complete'}
+			<a href={resolve('/(site)/winners')} class="btn btn-primary mt-6 w-full">
+				View event winners <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+			</a>
 		{:else if viewState === 'upcoming' || viewState === 'tba'}
 			<div class="mt-6 border border-line bg-canvas px-4 py-3">
-				<p class="machine-label mb-1">registration.unavailable</p>
+				<p class="machine-label mb-1">
+					{viewState === 'upcoming' && event.buildStart ? 'Registration opens soon' : 'Stay tuned'}
+				</p>
 				<p class="text-[13px] text-muted">
-					{viewState === 'upcoming'
-						? event.registrationState === 'closed'
-							? 'Registration is not currently open.'
-							: 'Registration has not opened yet.'
-						: 'Registration is not open yet.'}
+					{viewState === 'upcoming' && event.buildStart
+						? 'Check back soon to register your team or join individually.'
+						: 'Registration details will follow when the next event is announced.'}
 				</p>
 			</div>
 		{/if}

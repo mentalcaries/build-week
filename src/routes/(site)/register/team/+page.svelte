@@ -2,6 +2,7 @@
 	import { ArrowLeft, Check, LockKeyhole, Plus, Trash2, Users } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { tick } from 'svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { buildWeek } from '#lib/services/mock-build-week.svelte.js';
 	import type { TeamMemberInput } from '#lib/types.js';
@@ -14,6 +15,7 @@
 	let members = $state<MemberRow[]>([]);
 	let errors = $state<Record<string, string>>({});
 	let formError = $state('');
+	let membersError = $state('');
 	let successTeamId = $state<string | null>(null);
 	const registrationOpen = $derived(buildWeek.event.registrationState === 'open');
 
@@ -27,10 +29,16 @@
 	);
 
 	function addMember() {
+		if (1 + members.length >= 4) {
+			membersError = 'Teams can have at most four members.';
+			return;
+		}
+		membersError = '';
 		members = [...members, { key: crypto.randomUUID(), name: '', email: '' }];
 	}
 
 	function removeMember(key: string) {
+		membersError = '';
 		members = members.filter((member) => member.key !== key);
 	}
 
@@ -71,7 +79,9 @@
 			<p class="machine-label mb-4 flex items-center gap-2 text-accent">
 				<Users size={14} strokeWidth={1.7} aria-hidden="true" /> team registration
 			</p>
-			<h1 class="display-title text-ink">BRING<br />THE<br />WHOLE TEAM_</h1>
+			<h1 class="display-title text-ink">
+				BRING<br />THE<br /><span class="whitespace-nowrap">WHOLE TEAM<BlinkingCursor /></span>
+			</h1>
 			<p class="mt-6 max-w-[460px] text-[16px] leading-[1.7] text-muted">
 				One captain can register everyone at once. Add each teammate below using the email they’ll
 				use for event updates and project submission.
@@ -115,7 +125,7 @@
 					<h2
 						class="font-display text-[clamp(1.8rem,5vw,2.4rem)] leading-none font-semibold text-ink uppercase"
 					>
-						{successTeam.name}<span class="text-accent">_</span>
+						{successTeam.name}<span class="text-accent"><BlinkingCursor /></span>
 					</h2>
 					<p class="mt-4 text-[15px] leading-relaxed text-muted">
 						{teamMembers.length}
@@ -160,7 +170,7 @@
 					<h2
 						class="font-display text-[clamp(1.8rem,5vw,2.4rem)] leading-none font-semibold text-ink uppercase"
 					>
-						Registration is closed_
+						Registration is closed<BlinkingCursor />
 					</h2>
 					<p class="mt-4 text-[15px] leading-relaxed text-muted">
 						This event is no longer accepting new team entries. Existing registrations remain saved,
@@ -307,6 +317,14 @@
 						<button type="button" class="btn btn-secondary mt-4" onclick={addMember}>
 							<Plus size={14} aria-hidden="true" /> Add teammate
 						</button>
+						{#if membersError}
+							<p class="field-error" role="alert">{membersError}</p>
+						{:else}
+							<p class="field-help">
+								Add teammates now or register them later with the same team name. Teams need at
+								least two members to submit.
+							</p>
+						{/if}
 					</div>
 
 					<div class="mt-7 border-t border-line pt-5">

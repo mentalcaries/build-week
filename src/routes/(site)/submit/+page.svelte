@@ -3,11 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { DEMO_TEAM_MEMBER } from '#lib/mock/data.js';
 	import { buildWeek } from '#lib/services/mock-build-week.svelte.js';
-	import type { SubmissionDraft } from '#lib/types.js';
+	import { PROJECT_CAPS } from '#lib/judging/rubric.js';
+	import type { ProjectType, SubmissionDraft } from '#lib/types.js';
 	import { formatSubmittedAt } from '#lib/utils/format.js';
 	import { isGitHubUrl, isValidHttpUrl } from '#lib/utils/validation.js';
 
@@ -15,6 +17,7 @@
 
 	let sessionReady = $state(false);
 	let sessionTeamId = $state('');
+	let sessionRegistrantId = $state('');
 	let sessionMemberName = $state('');
 	let sessionEmail = $state('');
 
@@ -37,7 +40,10 @@
 	);
 	const isOpen = $derived(buildWeek.event.submissionsOpen);
 
+	let projectName = $state('');
+	let projectType = $state<ProjectType>('frontend-only');
 	let appUrl = $state('');
+	let backendUrl = $state('');
 	let repositories = $state<RepositoryRow[]>([{ key: crypto.randomUUID(), url: '' }]);
 	let about = $state('');
 	let challenge = $state('');
@@ -57,6 +63,7 @@
 		// Pin the form to the identity that opened this page. A different tab can
 		// request another demo link, but it must not change this submission target.
 		sessionTeamId = access.teamId ?? '';
+		sessionRegistrantId = access.registrantId ?? '';
 		sessionMemberName = access.name;
 		sessionEmail = access.email;
 		sessionReady = true;
@@ -67,7 +74,10 @@
 	function loadDraft(expectedTeamId = sessionTeamId) {
 		const draft = buildWeek.drafts.find((entry) => entry.teamId === expectedTeamId);
 		if (!draft) return;
+		projectType = draft.projectType ?? 'frontend-only';
+		projectName = draft.projectName ?? '';
 		appUrl = draft.appUrl;
+		backendUrl = draft.backendUrl ?? '';
 		repositories = draft.repositories.length
 			? draft.repositories.map((url) => ({ key: crypto.randomUUID(), url }))
 			: [{ key: crypto.randomUUID(), url: '' }];
@@ -87,8 +97,11 @@
 	function draftValues(): Omit<SubmissionDraft, 'updatedAt'> {
 		return {
 			teamId,
+			projectName,
+			projectType,
 			appUrl,
-			repositories: repositories.map((repository) => repository.url).filter(Boolean),
+			backendUrl,
+			repositories: repositories.map((repository) => repository.url.trim()).filter(Boolean),
 			about,
 			challenge,
 			videoUrl
@@ -97,16 +110,31 @@
 
 	function validate(): Record<string, string> {
 		const nextErrors: Record<string, string> = {};
+		if (!projectName.trim()) nextErrors.projectName = 'Give your project a name.';
+		else if (projectName.trim().length > 80) {
+			nextErrors.projectName = 'Keep the project name under 80 characters.';
+		}
 		if (!isValidHttpUrl(appUrl)) nextErrors.appUrl = 'Enter a working http(s) application URL.';
+		if (projectType === 'full-stack' && !isValidHttpUrl(backendUrl)) {
+			nextErrors.backendUrl = 'Enter a working http(s) backend URL for a full-stack project.';
+		}
 
-		const usableRepositories = repositories.filter((repository) => repository.url.trim());
+		const usableRepositories = repositories
+			.map((repository) => repository.url.trim())
+			.filter(Boolean);
 		if (!usableRepositories.length) {
 			nextErrors.repositories = 'Add at least one GitHub repository.';
 		} else {
+			const seen: string[] = [];
 			repositories.forEach((repository, index) => {
-				if (repository.url.trim() && !isGitHubUrl(repository.url)) {
+				const url = repository.url.trim();
+				if (url && !isGitHubUrl(url)) {
 					nextErrors[`repository-${index}`] = 'Enter a GitHub repository URL.';
 				}
+				if (url && seen.includes(url)) {
+					nextErrors[`repository-${index}`] = 'Each repository may only be listed once.';
+				}
+				seen.push(url);
 			});
 		}
 
@@ -155,7 +183,7 @@
 			return;
 		}
 
-		const result = buildWeek.submitProject(expectedTeamId, memberName);
+		const result = buildWeek.submitProject(expectedTeamId, memberName, sessionRegistrantId);
 		confirmOpen = false;
 		if (!result.ok) {
 			feedbackTone = 'danger';
@@ -169,7 +197,7 @@
 </svelte:head>
 
 <section class="shell py-8 sm:py-10 lg:py-12">
-	<a href={resolve('/(site)')} class="text-action mb-7">
+	<a href={resolve('/(site)/register')} class="text-action mb-7">
 		<ArrowLeft size={12} aria-hidden="true" /> Back to build week
 	</a>
 
@@ -180,7 +208,9 @@
 			<p class="machine-label mb-3 flex items-center gap-2 text-accent">
 				<span class="status-dot" aria-hidden="true"></span> HACK WEEK / PROJECT SUBMISSION
 			</p>
-			<h1 class="display-title text-ink">SHOW<br />YOUR<br />WORK_</h1>
+			<h1 class="display-title text-ink">
+				SHOW<br />YOUR<br />WORK<BlinkingCursor />
+			</h1>
 			<p class="mt-5 max-w-[390px] text-[15px] leading-[1.7] text-muted">
 				Share what your team built, how it works, and what you learned along the way.
 			</p>
@@ -239,7 +269,7 @@
 						<h2
 							class="font-display text-[clamp(1.8rem,5vw,2.4rem)] leading-none font-semibold text-ink"
 						>
-							Your team isn’t assigned_
+							Your team isn’t assigned<BlinkingCursor />
 						</h2>
 						<p class="mt-4 text-[15px] leading-relaxed text-muted">
 							The organiser must place this registered participant into a team before a project can
@@ -266,7 +296,7 @@
 						<h2
 							class="font-display text-[clamp(2rem,5vw,2.8rem)] leading-none font-semibold text-ink uppercase"
 						>
-							Project submitted_
+							Project submitted<BlinkingCursor />
 						</h2>
 						<p class="mt-4 max-w-[620px] text-[15px] leading-relaxed text-muted">
 							{team?.name ?? 'Your team'}’s project was submitted on
@@ -274,10 +304,21 @@
 							edits are allowed.
 						</p>
 
-						<div class="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2">
+						<div class="mt-6 border border-line bg-canvas px-4 py-3">
+							<p class="machine-label mb-1">Project</p>
+							<p class="text-[14px] text-ink">{existing.projectName}</p>
+						</div>
+
+						<div class="mt-6 grid gap-px border border-line bg-line sm:grid-cols-3">
 							<div class="bg-canvas px-4 py-3">
 								<p class="machine-label mb-1">Submitted by</p>
 								<p class="text-[14px] text-ink">{existing.submittedBy}</p>
+							</div>
+							<div class="bg-canvas px-4 py-3">
+								<p class="machine-label mb-1">Project type</p>
+								<p class="text-[14px] text-ink">
+									{existing.projectType === 'full-stack' ? 'Full-stack' : 'Frontend only'}
+								</p>
 							</div>
 							<div class="bg-canvas px-4 py-3">
 								<p class="machine-label mb-1">Repositories</p>
@@ -297,6 +338,19 @@
 									{existing.appUrl}
 								</a>
 							</div>
+							{#if existing.backendUrl}
+								<div>
+									<p class="machine-label mb-1">Backend application</p>
+									<a
+										class="text-action break-all text-accent"
+										href={existing.backendUrl}
+										target="_blank"
+										rel="external noreferrer"
+									>
+										{existing.backendUrl}
+									</a>
+								</div>
+							{/if}
 							<div>
 								<p class="machine-label mb-1">Repositories</p>
 								{#each existing.repositories as repository, index (repository + index)}
@@ -333,10 +387,13 @@
 						</div>
 
 						<div class="mt-6 flex flex-col gap-2 sm:flex-row">
+							<a href={resolve('/(site)/results')} class="btn btn-primary">
+								{buildWeek.resultRelease ? 'View results and feedback' : 'View results status'}
+							</a>
 							<a href={resolve('/admin/teams/[id]', { id: teamId })} class="btn btn-secondary">
 								View team in admin
 							</a>
-							<a href={resolve('/(site)')} class="btn btn-primary">Return home</a>
+							<a href={resolve('/(site)/register')} class="btn btn-secondary">Return home</a>
 						</div>
 					</div>
 				</div>
@@ -351,7 +408,7 @@
 						<h2
 							class="font-display text-[clamp(1.8rem,5vw,2.4rem)] leading-none font-semibold text-ink"
 						>
-							Submissions are closed_
+							Submissions are closed<BlinkingCursor />
 						</h2>
 						<p class="mt-4 text-[15px] leading-relaxed text-muted">
 							The organiser is no longer accepting project submissions. Reopen submissions from
@@ -368,7 +425,79 @@
 					</div>
 
 					<form class="px-5 py-6 sm:px-7 sm:py-7" onsubmit={prepareSubmission} novalidate>
-						<div>
+						<div class="mb-6">
+							<label class="field-label" for="project-name">Project or application name *</label>
+							<input
+								id="project-name"
+								class="input"
+								class:is-invalid={errors.projectName}
+								bind:value={projectName}
+								type="text"
+								maxlength="80"
+								placeholder="Issue Tracker"
+								autocomplete="off"
+								aria-invalid={Boolean(errors.projectName)}
+							/>
+							{#if errors.projectName}
+								<p class="field-error" role="alert">{errors.projectName}</p>
+							{:else}
+								<p class="field-help">
+									This appears on the judging page, results page, and certificate.
+								</p>
+							{/if}
+						</div>
+
+						<fieldset>
+							<legend class="field-label">Project type *</legend>
+							<div class="grid gap-3 sm:grid-cols-2">
+								<label
+									class="cursor-pointer border px-4 py-3 transition-colors {projectType ===
+									'frontend-only'
+										? 'border-accent bg-selected'
+										: 'border-line hover:border-line-strong'}"
+								>
+									<input
+										type="radio"
+										name="project-type"
+										value="frontend-only"
+										bind:group={projectType}
+										class="sr-only"
+									/>
+									<span class="flex items-center gap-2 text-sm font-semibold text-ink">
+										<span class="text-accent">
+											{projectType === 'frontend-only' ? '(●)' : '( )'}
+										</span>
+										Frontend only
+									</span>
+									<span class="mt-1 block pl-6 text-xs text-muted">
+										Maximum score {PROJECT_CAPS['frontend-only']}
+									</span>
+								</label>
+								<label
+									class="cursor-pointer border px-4 py-3 transition-colors {projectType ===
+									'full-stack'
+										? 'border-accent bg-selected'
+										: 'border-line hover:border-line-strong'}"
+								>
+									<input
+										type="radio"
+										name="project-type"
+										value="full-stack"
+										bind:group={projectType}
+										class="sr-only"
+									/>
+									<span class="flex items-center gap-2 text-sm font-semibold text-ink">
+										<span class="text-accent">{projectType === 'full-stack' ? '(●)' : '( )'}</span>
+										Full-stack
+									</span>
+									<span class="mt-1 block pl-6 text-xs text-muted">
+										Maximum score {PROJECT_CAPS['full-stack']}
+									</span>
+								</label>
+							</div>
+						</fieldset>
+
+						<div class="mt-6">
 							<label class="field-label" for="app-url">01 / Deployed application URL *</label>
 							<input
 								id="app-url"
@@ -387,8 +516,33 @@
 							{/if}
 						</div>
 
+						{#if projectType === 'full-stack'}
+							<div class="mt-6">
+								<label class="field-label" for="backend-url">02 / Backend application URL *</label>
+								<input
+									id="backend-url"
+									class="input"
+									class:is-invalid={errors.backendUrl}
+									bind:value={backendUrl}
+									type="url"
+									inputmode="url"
+									placeholder="https://api.your-app.example.com"
+									aria-invalid={Boolean(errors.backendUrl)}
+								/>
+								{#if errors.backendUrl}
+									<p class="field-error" role="alert">{errors.backendUrl}</p>
+								{:else}
+									<p class="field-help">
+										The deployed backend must be publicly accessible so judges can verify it.
+									</p>
+								{/if}
+							</div>
+						{/if}
+
 						<div class="mt-6">
-							<label class="field-label" for="repo-0">02 / GitHub repositories *</label>
+							<label class="field-label" for="repo-0">
+								{projectType === 'full-stack' ? '03' : '02'} / GitHub repositories *
+							</label>
 							<div class="space-y-3">
 								{#each repositories as repository, index (repository.key)}
 									<div class="flex items-start gap-2">
@@ -434,7 +588,9 @@
 						</div>
 
 						<div class="mt-6">
-							<label class="field-label" for="about">03 / About the project *</label>
+							<label class="field-label" for="about">
+								{projectType === 'full-stack' ? '04' : '03'} / About the project *
+							</label>
 							<textarea
 								id="about"
 								class="textarea"
@@ -451,7 +607,7 @@
 
 						<div class="mt-6">
 							<label class="field-label" for="challenge">
-								04 / A challenge &amp; how you solved it *
+								{projectType === 'full-stack' ? '05' : '04'} / A challenge &amp; how you solved it *
 							</label>
 							<textarea
 								id="challenge"
@@ -470,7 +626,9 @@
 						</div>
 
 						<div class="mt-6">
-							<label class="field-label" for="video-url">05 / Video presentation URL *</label>
+							<label class="field-label" for="video-url">
+								{projectType === 'full-stack' ? '06' : '05'} / Video presentation URL *
+							</label>
 							<input
 								id="video-url"
 								class="input"
@@ -553,10 +711,17 @@
 		</div>
 
 		<div class="border border-line bg-canvas px-4 py-3">
-			<p class="machine-label mb-2">Repositories at submission</p>
+			<p class="machine-label mb-2">Submission snapshot</p>
+			<p class="text-sm text-ink">
+				{projectType === 'full-stack' ? 'Full-stack' : 'Frontend only'} · maximum
+				{PROJECT_CAPS[projectType]} points
+			</p>
+			{#if projectType === 'full-stack' && backendUrl}
+				<p class="mt-2 text-xs break-all text-muted">Backend: {backendUrl}</p>
+			{/if}
 			{#each repositories.filter( (repository) => repository.url.trim() ) as repository, index (repository.key)}
-				<p class="text-[13px] break-all text-ink">
-					{String(index + 1).padStart(2, '0')} / {repository.url}
+				<p class="mt-2 text-xs break-all text-muted">
+					Repo {String(index + 1).padStart(2, '0')}: {repository.url}
 				</p>
 			{/each}
 		</div>
