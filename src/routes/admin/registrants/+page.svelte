@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { buildWeek } from '#lib/services/mock-build-week.svelte.js';
@@ -13,7 +14,9 @@
 	let selectedId = $state<string | null>(null);
 	let selectedTeam = $state('');
 	let feedback = $state('');
+	let feedbackTone = $state<'success' | 'danger'>('success');
 	let removeConfirm = $state(false);
+	let unassignConfirm = $state(false);
 
 	onMount(() => {
 		const requestedFilter = page.url.searchParams.get('filter');
@@ -57,13 +60,22 @@
 
 	function selectRegistrant(registrant: Registrant) {
 		selectedId = registrant.id;
-		selectedTeam = registrant.teamId ?? buildWeek.teams[0]?.id ?? '';
+		selectedTeam = '';
 		feedback = '';
 	}
 
 	function assign() {
-		if (!selected) return;
+		if (!selected || !selectedTeam) return;
 		const result = buildWeek.assignRegistrant(selected.id, selectedTeam);
+		feedbackTone = result.ok ? 'success' : 'danger';
+		feedback = result.message ?? '';
+	}
+
+	function unassign() {
+		if (!selected) return;
+		const result = buildWeek.unassignRegistrant(selected.id);
+		unassignConfirm = false;
+		feedbackTone = result.ok ? 'success' : 'danger';
 		feedback = result.message ?? '';
 	}
 
@@ -72,6 +84,7 @@
 		const result = buildWeek.removeRegistrant(selected.id);
 		removeConfirm = false;
 		selectedId = null;
+		feedbackTone = result.ok ? 'success' : 'danger';
 		feedback = result.message ?? '';
 	}
 </script>
@@ -84,7 +97,9 @@
 	<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div>
 			<p class="machine-label mb-2">organiser.console / registrants</p>
-			<h1 class="page-title text-ink">people.list<span class="text-accent">_</span></h1>
+			<h1 class="page-title text-ink">
+				people.list<span class="text-accent"><BlinkingCursor /></span>
+			</h1>
 			<p class="mt-3 max-w-[650px] text-[14px] leading-relaxed text-muted">
 				Manage entries. Place solo builders into teams. Keep everyone in the loop.
 			</p>
@@ -96,7 +111,7 @@
 			</div>
 			<div class="bg-surface px-4 py-2.5">
 				<p class="text-[15px] text-accent">{totalSolo}</p>
-				<p class="text-[11px] tracking-[0.08em] text-muted uppercase">Solo</p>
+				<p class="text-[11px] tracking-[0.08em] text-muted uppercase">Matching</p>
 			</div>
 			<div class="bg-surface px-4 py-2.5">
 				<p class="text-[15px] text-ink">{totalWithTeam}</p>
@@ -107,7 +122,7 @@
 
 	{#if feedback}
 		<div class="mb-5" aria-live="polite">
-			<Notice tone="success">{feedback}</Notice>
+			<Notice tone={feedbackTone}>{feedback}</Notice>
 		</div>
 	{/if}
 
@@ -135,7 +150,7 @@
 				role="group"
 				aria-label="Filter registrants"
 			>
-				{#each [['all', 'All entries'], ['solo', 'Solo'], ['with-team', 'With a team']] as [value, label] (value)}
+				{#each [['all', 'All entries'], ['solo', 'Team matching'], ['with-team', 'With a team']] as [value, label] (value)}
 					<button
 						type="button"
 						class="min-h-9 shrink-0 border-r border-line px-3 text-[12px] transition-colors last:border-r-0 {filter ===
@@ -150,7 +165,39 @@
 			</div>
 		</div>
 
-		<div class="overflow-x-auto">
+		<div class="divide-y divide-line md:hidden">
+			{#each filtered as registrant (registrant.id)}
+				{@const team = buildWeek.teams.find((entry) => entry.id === registrant.teamId)}
+				<div class="px-4 py-4">
+					<div class="flex items-start justify-between gap-3">
+						<div class="min-w-0">
+							<p class="font-medium text-ink">{registrant.name}</p>
+							<p class="mt-1 truncate text-xs text-muted">{registrant.email}</p>
+						</div>
+						<span class="shrink-0 text-xs text-muted">
+							{team ? 'With a team' : 'Team matching'}
+						</span>
+					</div>
+					<div class="mt-3 flex items-center justify-between gap-3">
+						<span class="text-sm {team ? 'text-ink' : 'text-secondary'}">
+							{team?.name ?? 'Unassigned'}
+						</span>
+						<button
+							type="button"
+							class="btn btn-secondary"
+							onclick={() => selectRegistrant(registrant)}
+						>
+							{team ? 'Manage' : 'Assign team'}
+							<ArrowRight size={11} aria-hidden="true" />
+						</button>
+					</div>
+				</div>
+			{:else}
+				<p class="px-4 py-8 text-center text-sm text-muted">No registrations match this search.</p>
+			{/each}
+		</div>
+
+		<div class="hidden overflow-x-auto md:block">
 			<table class="data-table min-w-[720px]">
 				<thead>
 					<tr>
@@ -176,7 +223,7 @@
 										class:text-accent={Boolean(team)}
 										aria-hidden="true"
 									></span>
-									{team ? 'With a team' : 'Solo'}
+									{team ? 'With a team' : 'Team matching'}
 								</span>
 							</td>
 							<td>
@@ -234,43 +281,66 @@
 							<p class="text-[15px] font-medium text-ink">{selected.name}</p>
 							<p class="mt-1 text-[12px] text-muted">{selected.email}</p>
 						</div>
-						<span class="border border-line px-2 py-1 text-[11px] text-muted">
-							{selectedMembership ? 'WITH TEAM' : 'SOLO ENTRY'}
+						<span class="border border-line px-2 py-1 text-xs text-muted">
+							{selectedMembership ? 'WITH TEAM' : 'TEAM MATCHING'}
 						</span>
 					</div>
 
 					<div class="mt-5">
 						<label class="field-label" for="assigned-team">Select team</label>
 						<select id="assigned-team" class="select" bind:value={selectedTeam}>
+							<option value="">Select a team…</option>
 							{#each buildWeek.teams as team (team.id)}
-								<option value={team.id}>{team.name}</option>
+								{@const count = buildWeek.registrants.filter(
+									(entry) => entry.teamId === team.id
+								).length}
+								<option value={team.id} disabled={count >= team.maxMembers}>
+									{team.name} — {count}/{team.maxMembers}
+								</option>
 							{/each}
 						</select>
 						<p class="field-help">
-							Saving updates the team immediately. Session revocation will be handled by the backend
-							after integration.
+							Arrange team changes directly with participants. Roster changes lock 24 hours before
+							kickoff.
 						</p>
 					</div>
 
 					<div
 						class="mt-5 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:justify-between"
 					>
-						<button
-							type="button"
-							class="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-danger"
-							onclick={() => (removeConfirm = true)}
-						>
-							<Trash2 size={11} aria-hidden="true" /> Remove entry
-						</button>
-						<div class="flex gap-2">
+						<div class="flex flex-wrap gap-3">
+							{#if selectedMembership}
+								<button
+									type="button"
+									class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-danger"
+									onclick={() => (unassignConfirm = true)}
+								>
+									Remove from team
+								</button>
+							{/if}
+							<button
+								type="button"
+								class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-danger"
+								onclick={() => (removeConfirm = true)}
+							>
+								<Trash2 size={12} aria-hidden="true" /> Remove registration
+							</button>
+						</div>
+						<div class="flex flex-wrap gap-2">
 							<a
 								href={resolve(`/admin/messages?to=${encodeURIComponent(selected.email)}`)}
 								class="btn btn-secondary"
 							>
-								<MessageSquare size={12} aria-hidden="true" /> Message
+								<MessageSquare size={12} aria-hidden="true" /> Email
 							</a>
-							<button type="button" class="btn btn-primary" onclick={assign}>
-								Save assignment <ArrowRight size={12} aria-hidden="true" />
+							<button
+								type="button"
+								class="btn btn-primary"
+								onclick={assign}
+								disabled={!selectedTeam}
+							>
+								{selectedMembership ? 'Move to team' : 'Assign to team'}
+								<ArrowRight size={12} aria-hidden="true" />
 							</button>
 						</div>
 					</div>
@@ -320,17 +390,35 @@
 	</div>
 </section>
 
-<Modal open={removeConfirm} title="Remove this entry?" onclose={() => (removeConfirm = false)}>
+<Modal open={unassignConfirm} title="Remove from team?" onclose={() => (unassignConfirm = false)}>
 	<p>
-		Remove <span class="text-ink">{selected?.name}</span> from the prototype registrant list? Any team
-		assignment will also be cleared.
+		Return <span class="text-ink">{selected?.name}</span> to the team-matching pool. Their registration
+		remains active.
 	</p>
-	<p class="mt-3 text-[13px] text-secondary">// no email is sent in this frontend prototype</p>
+
+	{#snippet footer()}
+		<button type="button" class="btn btn-secondary" onclick={() => (unassignConfirm = false)}>
+			Cancel
+		</button>
+		<button type="button" class="btn btn-primary" onclick={unassign}>Remove from team</button>
+	{/snippet}
+</Modal>
+
+<Modal
+	open={removeConfirm}
+	title="Remove this registration?"
+	onclose={() => (removeConfirm = false)}
+>
+	<p>
+		Remove <span class="text-ink">{selected?.name}</span> from the event entirely? Their team assignment
+		and participant access will also be cleared.
+	</p>
+	<p class="mt-3 text-sm text-secondary">This is a prototype action; no email is sent.</p>
 
 	{#snippet footer()}
 		<button type="button" class="btn btn-secondary" onclick={() => (removeConfirm = false)}>
 			Cancel
 		</button>
-		<button type="button" class="btn btn-primary" onclick={remove}>Remove entry</button>
+		<button type="button" class="btn btn-primary" onclick={remove}>Remove registration</button>
 	{/snippet}
 </Modal>

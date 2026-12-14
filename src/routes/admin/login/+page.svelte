@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import PublicFooter from '#lib/components/public/PublicFooter.svelte';
 	import PublicHeader from '#lib/components/public/PublicHeader.svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
 	import { DEMO_ADMIN_EMAIL } from '#lib/mock/data.js';
 	import { buildWeek, isValidEmail } from '#lib/services/mock-build-week.svelte.js';
@@ -34,7 +35,7 @@
 </svelte:head>
 
 <div class="flex min-h-screen flex-col bg-canvas">
-	<PublicHeader admin />
+	<PublicHeader />
 
 	<main class="flex-1">
 		<section class="shell py-10 sm:py-12 lg:py-16">
@@ -49,7 +50,9 @@
 					<p class="machine-label mb-4 flex items-center gap-2 text-accent">
 						<ShieldCheck size={14} strokeWidth={1.7} aria-hidden="true" /> organiser access
 					</p>
-					<h1 class="display-title text-ink">RUN THE<br />BUILD<br />WEEK_</h1>
+					<h1 class="display-title text-ink">
+						RUN THE<br />BUILD<br />WEEK<BlinkingCursor />
+					</h1>
 					<p class="mt-6 max-w-[500px] text-[16px] leading-[1.7] text-muted">
 						Sign in to configure the event, place solo builders into teams, review registrations,
 						and keep everyone in the loop.
@@ -57,9 +60,11 @@
 					<div
 						class="mt-8 max-w-[500px] border-t border-line pt-5 text-[14px] leading-[1.7] text-muted"
 					>
-						<p>Passwordless access for allowlisted organiser emails.</p>
-						<p>Links are single-use and expire after 15 minutes.</p>
-						<p class="mt-4 text-secondary">// organiser session / private console.</p>
+						<p>Production access is restricted to allowlisted organiser emails.</p>
+						<p>Production links are single-use and expire after 15 minutes.</p>
+						<p class="mt-4 text-secondary">
+							// prototype demo accepts any valid email without sending a link
+						</p>
 					</div>
 				</div>
 
@@ -82,11 +87,12 @@
 							<h2
 								class="font-display text-[clamp(1.7rem,4vw,2.1rem)] leading-none font-semibold text-ink"
 							>
-								Check your inbox_
+								Check your inbox<BlinkingCursor />
 							</h2>
 							<p class="mt-4 text-[15px] leading-relaxed text-muted">
-								If <span class="text-ink">{email}</span> is an allowlisted organiser, a sign-in link is
-								on its way.
+								In production, a single-use link would be sent if
+								<span class="text-ink">{email}</span> were an allowlisted organiser. This prototype does
+								not send email.
 							</p>
 
 							<div class="mt-6 border border-dashed border-secondary/60 bg-canvas px-4 py-4">
