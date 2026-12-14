@@ -2,6 +2,7 @@
 	"name": "build-week",
 	"version": "0.0.1",
 	"private": true,
+	"packageManager": "pnpm@11.9.0",
 	"type": "module",
 	"imports": {
 		"#lib": "./src/lib/index.js",
