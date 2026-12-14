@@ -117,6 +117,7 @@ export function humanState(state: PublicEventState): string {
 		open: 'Registration open',
 		upcoming: 'Upcoming event',
 		progress: 'Build in progress',
-		tba: 'To be announced'
+		tba: 'To be announced',
+		complete: 'Event complete'
 	}[state];
 }

@@ -23,17 +23,17 @@ export interface EventPageCopy {
 const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 	open: {
 		status: '● REGISTRATION OPEN',
-		headline: 'ONE WEEK.\nBUILD YOUR\nOWN THING_',
+		headline: 'ONE WEEK.\nPLAN.\n BUILD.\nSHIP_',
 		introduction:
 			'A community software engineering hackathon.\nBring an idea, share what you know, and build something together.',
 		duration: 'build.duration  =  one week',
 		scope: 'build.scope     =  your choice',
-		guidance: 'Have a team? Enter together.\nComing solo? We’ll assemble a team for you.',
+		guidance: 'Have a team? Enter together.\nComing without a team? We’ll match you with one.',
 		signature: '// less watching. more making.',
 		filename: 'register.new',
 		panel: {
 			heading: 'Join the build',
-			explanation: 'No account needed. Register as a solo builder, or enter with your team.',
+			explanation: "Enter with a team or we'll match you with one.",
 			action: 'register'
 		}
 	},
@@ -44,12 +44,29 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 			'A week to build something of your own, together. The next Build Week is on its way.',
 		duration: 'build.duration  =  one week',
 		scope: 'build.scope     =  your choice',
-		guidance: 'Join with your team or come solo\nwhen registration opens.',
+		guidance: 'Join with your team or ask to be matched\nwhen registration opens.',
 		signature: '// waiting for the next build',
 		filename: 'event.pending',
 		panel: {
 			heading: 'The next build starts in',
 			explanation: 'The countdown uses the build start date and time saved by the organiser.',
+			action: 'none'
+		}
+	},
+	complete: {
+		status: '● BUILD COMPLETE',
+		headline: 'THAT’S\nA WRAP_',
+		introduction:
+			'This Build Week has finished. Explore the projects, feedback and winners preserved in the event archive.',
+		duration: 'build.duration  =  one week',
+		scope: 'build.scope     =  your choice',
+		guidance:
+			'Browse the winners archive to see what the community built.\nEvery team keeps ownership of its project.',
+		signature: '// until the next build',
+		filename: 'event.complete',
+		panel: {
+			heading: 'Event complete',
+			explanation: 'Results are approved and archived. Explore the winners from this event.',
 			action: 'none'
 		}
 	},
@@ -77,7 +94,7 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 			'A week to build something of your own, together. The next community hackathon hasn’t been announced yet.',
 		duration: 'build.duration  =  one week',
 		scope: 'build.scope     =  your choice',
-		guidance: 'Join with your team or come solo\nwhen registration opens.',
+		guidance: 'Join with your team or ask to be matched\nwhen registration opens.',
 		signature: '// waiting for the next build',
 		filename: 'event.pending',
 		panel: {
@@ -90,6 +107,7 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 };
 
 export function resolvePublicState(event: EventConfig): PublicEventState {
+	if (event.completedAt) return 'complete';
 	if (event.lifecycle === 'tba') return 'tba';
 	if (event.registrationState === 'open') return 'open';
 	if (event.lifecycle === 'progress') return 'progress';
@@ -102,14 +120,17 @@ export function eventCopy(
 ): EventPageCopy {
 	const base = copy[state];
 	const date = formatEventDate(event.buildStart, event.timezone);
+	const end = formatEventDate(event.buildEnd, event.timezone);
 	const dateLine =
 		state === 'open'
-			? `build.dates     =  ${date}`
+			? `build.start_date     =  ${date}`
 			: state === 'upcoming'
 				? `build.starts    =  ${date}`
 				: state === 'progress'
 					? 'registration    =  closed'
-					: 'build.dates     =  to be announced';
+					: state === 'complete'
+						? `build.event_dates     =  ${date} – ${end}`
+						: 'build.event_dates     =  to be announced';
 
 	return {
 		...base,
