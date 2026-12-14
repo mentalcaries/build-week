@@ -31,6 +31,14 @@
 	<div class="flex min-h-screen flex-col bg-canvas">
 		<AdminHeader />
 		<AdminNav />
+		{#if buildWeek.event.completedAt}
+			<div
+				class="border-b border-line bg-warning-surface px-4 py-2 text-center text-[12px] text-warning"
+			>
+				Viewing a completed event archive. Changes are disabled; results emails can still be resent.
+				<a href={resolve('/admin/events')} class="text-action ml-1">Back to events</a>
+			</div>
+		{/if}
 		<main class="flex-1">
 			{@render children()}
 		</main>

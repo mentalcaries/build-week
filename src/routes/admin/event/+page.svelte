@@ -10,6 +10,7 @@
 	} from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { tick } from 'svelte';
+	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import EventStatus from '#lib/components/ui/EventStatus.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
@@ -30,6 +31,7 @@
 	let stateSelector = $state<PublicEventState>(resolvePublicState(buildWeek.event));
 
 	const isRegistrationOpen = $derived(buildWeek.event.registrationState === 'open');
+	const isComplete = $derived(Boolean(buildWeek.event.completedAt));
 	const publicPreviewStatus = $derived(humanState(resolvePublicState(buildWeek.event)));
 
 	async function saveDates(event: SubmitEvent) {
@@ -102,7 +104,9 @@
 	<div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div>
 			<p class="machine-label mb-2">organiser.console / event</p>
-			<h1 class="page-title text-ink">event.config<span class="text-accent">_</span></h1>
+			<h1 class="page-title text-ink">
+				event.config<span class="text-accent"><BlinkingCursor /></span>
+			</h1>
 			<p class="mt-3 max-w-[620px] text-[14px] leading-relaxed text-muted">
 				Set the build dates and control when your community can register and submit projects.
 			</p>
@@ -116,7 +120,25 @@
 		</div>
 	{/if}
 
-	<div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]">
+	{#if isComplete}
+		<div class="mb-6">
+			<Notice tone="success">
+				This event is complete. Configuration is read-only; the event archive keeps the final
+				results, teams, scores, and winners.
+				<a
+					href={resolve('/admin/events/[id]', { id: buildWeek.activeEventId })}
+					class="text-action ml-1"
+				>
+					Open archive
+				</a>
+			</Notice>
+		</div>
+	{/if}
+
+	<fieldset
+		disabled={isComplete}
+		class="grid min-w-0 items-start gap-5 border-0 p-0 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.65fr)]"
+	>
 		<div class="space-y-5">
 			<form class="panel" onsubmit={saveDates} novalidate>
 				<div class="panel-header">
@@ -300,7 +322,7 @@
 							buildWeek.event.timezone
 						)}
 					</p>
-					<a href={resolve('/(site)')} class="btn btn-secondary mt-4 w-full">
+					<a href={resolve('/(site)/register')} class="btn btn-secondary mt-4 w-full">
 						View public page <ArrowUpRight size={13} aria-hidden="true" />
 					</a>
 				</div>
@@ -319,6 +341,22 @@
 				</div>
 			</div>
 
+			<div class="panel">
+				<div class="panel-header">
+					<span class="machine-label text-accent">competition.rules</span>
+					<span class="font-mono text-[11px] text-muted">v{buildWeek.event.rulesVersion}</span>
+				</div>
+				<div class="px-5 py-5">
+					<p class="text-sm leading-relaxed text-muted">
+						Teams are linked to the canonical rules page and version {buildWeek.event.rulesVersion}
+						from kickoff emails.
+					</p>
+					<a href={resolve('/(site)/rules')} class="btn btn-secondary mt-4 w-full">
+						View competition rules <ArrowUpRight size={13} aria-hidden="true" />
+					</a>
+				</div>
+			</div>
+
 			<div class="border border-line bg-selected px-4 py-4">
 				<div class="flex items-start gap-3">
 					<Check
@@ -334,7 +372,7 @@
 				</div>
 			</div>
 		</div>
-	</div>
+	</fieldset>
 </section>
 
 <Modal open={closeConfirm} title="Close registration?" onclose={() => (closeConfirm = false)}>

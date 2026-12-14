@@ -3,17 +3,20 @@
 	import { page } from '$app/state';
 
 	const items = [
-		{ label: 'Event', href: '/admin/event' },
+		{ label: 'Events', href: '/admin/events' },
+		{ label: 'Event settings', href: '/admin/event' },
 		{ label: 'Registrants', href: '/admin/registrants' },
 		{ label: 'Teams', href: '/admin/teams' },
-		{ label: 'Messages', href: '/admin/messages' }
+		{ label: 'Participants', href: '/admin/participants' },
+		{ label: 'Email', href: '/admin/messages' },
+		{ label: 'Judging', href: '/admin/judging' }
 	] as const;
 
 	const current = $derived(page.url.pathname);
 </script>
 
 <nav class="border-b border-line bg-bar" aria-label="Admin navigation">
-	<div class="shell no-scrollbar flex overflow-x-auto">
+	<div class="shell flex flex-wrap sm:flex-nowrap">
 		{#each items as item (item.href)}
 			{@const active =
 				current === item.href || (item.href !== '/admin/event' && current.startsWith(item.href))}
