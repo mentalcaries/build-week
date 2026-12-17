@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
+	import PageMetadata from './PageMetadata.svelte';
 
+	let { shareable = false }: { shareable?: boolean } = $props();
 	let mounted = $state(false);
 	let stage = $state<HTMLElement>();
 	let standardsStage = $state<HTMLElement>();
@@ -66,13 +68,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Build Week — Engineer, not vibe coder</title>
-	<meta
-		name="description"
-		content="Build Week is one week to plan, build, and ship a real MVP. Use AI as a tool you direct, question, and stand behind."
-	/>
-</svelte:head>
+<PageMetadata
+	title="Build Week"
+	description="A week-long hackathon for TripleTen students and graduates to plan, build, and ship a real MVP together."
+	canonicalPath={shareable ? '/' : undefined}
+/>
 
 <div class="manifesto-page" class:is-mounted={mounted}>
 	<section class="hero" aria-labelledby="manifesto-title">

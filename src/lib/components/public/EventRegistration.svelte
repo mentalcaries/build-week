@@ -29,14 +29,6 @@
 	const headline = $derived(content.headline.replace(/_$/, ''));
 </script>
 
-<svelte:head>
-	<title>{event.name} — Build Week</title>
-	<meta
-		name="description"
-		content="Register for the current Build Week, join a team, and ship a real MVP in one week."
-	/>
-</svelte:head>
-
 {#if viewState === 'tba'}
 	<PendingBuild />
 {:else}

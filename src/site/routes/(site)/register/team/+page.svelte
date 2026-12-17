@@ -11,5 +11,6 @@
 		registrationOpen={data.teamsOpen}
 		registerWholeTeam={registration(data.registration.id).registerWholeTeam}
 		showSubmissions={false}
+		shareable
 	/>
 {/key}

@@ -4,6 +4,7 @@
 	import { tick } from 'svelte';
 	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
+	import PageMetadata from './PageMetadata.svelte';
 	import type { Registration, TeamRegistrationReceipt } from '#lib/services/management.js';
 	import type { TeamMemberInput } from '#lib/types.js';
 
@@ -11,11 +12,13 @@
 	let {
 		registrationOpen,
 		registerWholeTeam,
-		showSubmissions = true
+		showSubmissions = true,
+		shareable = false
 	}: {
 		registrationOpen: boolean;
 		registerWholeTeam: Registration['registerWholeTeam'];
 		showSubmissions?: boolean;
+		shareable?: boolean;
 	} = $props();
 
 	let teamName = $state('');
@@ -72,9 +75,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Register a whole team — Build Week</title>
-</svelte:head>
+<PageMetadata
+	title="Register a whole team — Build Week"
+	description="Register a team of up to four people for Build Week, including the team captain."
+	canonicalPath={shareable ? '/register/team' : undefined}
+/>
 
 <section class="shell py-10 sm:py-12 lg:py-16">
 	<a href={resolve('/(site)')} class="text-action mb-8">

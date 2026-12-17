@@ -2,4 +2,4 @@
 	import AboutPage from '#lib/components/public/AboutPage.svelte';
 </script>
 
-<AboutPage />
+<AboutPage shareable />

@@ -3,12 +3,12 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const pages = [
-	{ path: '/', title: /Build Week — Engineer/, heading: /ENGINEER,\s*NOT VIBE\s*CODER/i },
-	{ path: '/about', title: /What is Build Week/, heading: /Build something.\s*Together./i },
-	{ path: '/rules', title: /Competition rules/, heading: 'Competition rules' },
+	{ path: '/', title: 'Build Week', heading: /ENGINEER,\s*NOT VIBE\s*CODER/i },
+	{ path: '/about', title: 'What is Build Week?', heading: /Build something.\s*Together./i },
+	{ path: '/rules', title: 'Competition rules — Build Week', heading: 'Competition rules' },
 	{
 		path: '/register',
-		title: /Registration opens soon/,
+		title: 'Registration — Build Week',
 		heading: /NEXT BUILD\.\s*COMING\s*SOON/i
 	}
 ];
@@ -36,6 +36,58 @@ for (const entry of pages) {
 		}
 	});
 }
+
+test('serves public link preview metadata and its image without JavaScript', async ({
+	browser,
+	baseURL
+}) => {
+	const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+	const origin = 'https://buildweek.nauthstar.com';
+	const imagePath = '/brand/build-week-og.png';
+
+	try {
+		for (const { path, title } of pages) {
+			await page.goto(`${path}?source=share`);
+			const head = page.locator('head');
+			const description = head.locator('meta[name="description"]');
+			await expect(description).toHaveAttribute('content', /\S/);
+			await expect(page).toHaveTitle(title);
+			await expect(head.locator('title')).toHaveCount(1);
+			await expect(head.locator('link[rel="canonical"]')).toHaveAttribute('href', origin + path);
+			await expect(head.locator('meta[property="og:url"]')).toHaveAttribute(
+				'content',
+				origin + path
+			);
+			await expect(head.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+			await expect(head.locator('meta[property="og:description"]')).toHaveAttribute(
+				'content',
+				(await description.getAttribute('content'))!
+			);
+			await expect(head.locator('meta[property="og:image"]')).toHaveAttribute(
+				'content',
+				origin + imagePath
+			);
+			await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute(
+				'content',
+				'summary_large_image'
+			);
+			await expect(head.locator('meta[name="twitter:image"]')).toHaveAttribute(
+				'content',
+				origin + imagePath
+			);
+			await expect(head.locator('meta[name="generator"]')).toHaveCount(0);
+		}
+
+		const response = await page.request.get(imagePath);
+		expect(response.ok()).toBe(true);
+		expect(response.headers()['content-type']).toBe('image/png');
+		const image = await response.body();
+		expect(image.readUInt32BE(16)).toBe(1200);
+		expect(image.readUInt32BE(20)).toBe(630);
+	} finally {
+		await page.close();
+	}
+});
 
 test('registration stays coming soon even with a persisted prototype event', async ({ page }) => {
 	await page.addInitScript(() => {

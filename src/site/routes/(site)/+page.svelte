@@ -2,4 +2,4 @@
 	import HomePage from '#lib/components/public/HomePage.svelte';
 </script>
 
-<HomePage />
+<HomePage shareable />

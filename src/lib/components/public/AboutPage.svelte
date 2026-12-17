@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import PageMetadata from './PageMetadata.svelte';
+
+	let { shareable = false }: { shareable?: boolean } = $props();
 </script>
 
-<svelte:head>
-	<title>What is Build Week? — Build and ship together</title>
-	<meta
-		name="description"
-		content="Discover Build Week: a week-long team competition for TripleTen students and graduates. Learn who can join, how it works, and the rules for building and shipping your MVP."
-	/>
-</svelte:head>
+<PageMetadata
+	title="What is Build Week?"
+	description="Learn who can join Build Week, how teams work, and what you’ll build in a week."
+	canonicalPath={shareable ? '/about' : undefined}
+/>
 
 <section class="shell py-12 sm:py-16">
 	<header class="max-w-[850px]">

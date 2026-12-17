@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PendingBuild from '#lib/components/public/PendingBuild.svelte';
 	import EventRegistration from '#lib/components/public/EventRegistration.svelte';
+	import PageMetadata from '#lib/components/public/PageMetadata.svelte';
 	import { registration } from '#lib/services/management-client.js';
 	import { refreshAt } from '#lib/services/refresh-at.js';
 	import { zonedDateTimeToDate } from '#lib/utils/format.js';
@@ -24,12 +25,11 @@
 	});
 </script>
 
-<svelte:head>
-	{#if !showEvent}
-		<title>Registration opens soon — Build Week</title>
-		<meta name="description" content="Check when registration opens for the next Build Week." />
-	{/if}
-</svelte:head>
+<PageMetadata
+	title="Registration — Build Week"
+	description="See when registration opens, sign up on your own, or register a team for the next Build Week."
+	canonicalPath="/register"
+/>
 
 {#if current && showEvent}
 	{#key current.id}
