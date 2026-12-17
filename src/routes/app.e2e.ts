@@ -59,6 +59,37 @@ test('previews public event states and persists the selected theme', async ({ pa
 	await expect(page.locator('.code-panel')).toHaveCount(0);
 });
 
+test('centers each countdown value over its label on desktop and mobile', async ({ page }) => {
+	await page.clock.setFixedTime(new Date('2026-12-16T20:00:00Z'));
+	await page.goto('/register');
+	await page.getByRole('button', { name: /Preview state/i }).click();
+	await page.getByRole('button', { name: 'Upcoming event', exact: true }).click();
+
+	const countdown = page.locator('[aria-label="Countdown to the next build"]');
+	const values = countdown.getByText(/^\d+$/);
+	const labels = ['Days', 'Hours', 'Minutes', 'Seconds'];
+	await expect(values).toHaveCount(labels.length);
+	await page.evaluate(() => document.fonts.ready);
+
+	for (const viewport of [
+		{ width: 1440, height: 900 },
+		{ width: 320, height: 740 }
+	]) {
+		await page.setViewportSize(viewport);
+		for (const [index, label] of labels.entries()) {
+			const [valueCenter, labelCenter] = await Promise.all(
+				[values.nth(index), countdown.getByText(label, { exact: true })].map((element) =>
+					element.evaluate((node) => {
+						const { x, width } = node.getBoundingClientRect();
+						return x + width / 2;
+					})
+				)
+			);
+			expect(Math.abs(valueCenter - labelCenter), label).toBeLessThanOrEqual(1);
+		}
+	}
+});
+
 test('renders the animated homepage and routes the register CTA to the event page', async ({
 	page
 }) => {
