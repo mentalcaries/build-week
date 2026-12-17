@@ -2,10 +2,9 @@
 
 ## Public-site release
 
-The default app is a prerendered static site. It publishes `/`, `/about`, `/rules`,
-and `/register` (registration coming soon, dates to be announced), plus a static
-404 page. It needs **no database, auth, email provider, or application environment
-variables**.
+The production app prerenders `/`, `/about`, `/rules`, and `/register` for
+Cloudflare Workers. The public site runs without database or email credentials.
+The build output is `.cloudflare/output/v1/workers/default/`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -14,48 +13,13 @@ pnpm build
 pnpm preview
 ```
 
-The build output is `build/`. The static adapter has no SPA fallback. Admin,
-judge, registration forms, access links, submissions, results, and mock winners
-are **not included in the release route manifest or client bundle**.
+Use `.env.example` to set up local database and organiser credentials. Run
+`pnpm db:migrate` and `pnpm auth:provision` to prepare the organiser database.
+For deployment, provide the runtime credentials in `.env.worker` and run
+`pnpm deploy`.
 
-### Cloudflare Workers static assets
-
-`wrangler.jsonc` deploys only `build/` as static assets, with clean URLs and
-genuine 404 responses. There is no Worker script or backend.
-
-```sh
-pnpm exec wrangler login
-pnpm deploy
-```
-
-This builds locally and deploys to the Cloudflare account you authenticate with.
-Review the `build-week` project name in `wrangler.jsonc` before deploying.
-Configure the custom domain in Cloudflare after the first deployment.
-
-For Cloudflare Workers Builds, select this frontend repository/directory, use
-`pnpm build` as the build command and `pnpm exec wrangler deploy` as the deploy
-command. Pin the build environment to Node 24 or newer and use pnpm. External CI
-needs a scoped `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; these are deployment
-credentials, never browser variables. Cloudflare-managed builds use their
-configured deployment credentials.
-
-Cloudflare Pages can also serve the same output: use `pnpm build`, output
-directory `build`, and no Functions or SPA rewrites. The top-level `404.html`
-prevents Pages' implicit SPA fallback.
-
-### Source and checks
-
-- `vite.config.ts` builds only the routes in `src/site/routes`.
-- Shared Home, About, Rules, navigation, styles, and theme components live under
-  `src/lib` (the shared stylesheet remains `src/routes/layout.css`).
-- `vite.prototype.config.ts` retains the full prototype in `src/routes`.
-- `pnpm check` and `pnpm lint` sync the prototype route types so **all** existing
-  prototype source and the new public source remain checked.
-- `pnpm test:unit` runs the existing unit suite.
-- `pnpm test:e2e` builds the public site and tests it through local Cloudflare
-  static-asset serving, including real 404s, prerendering, mobile layouts, and
-  absence of mock application code.
-- `pnpm test:e2e:prototype` separately checks the preserved full prototype.
+Run `pnpm check`, `pnpm lint`, `pnpm test:unit`, and `pnpm test:e2e` to verify the
+production app. Use `pnpm test:e2e:prototype` for the separate local preview.
 
 ## Preserved application prototype
 

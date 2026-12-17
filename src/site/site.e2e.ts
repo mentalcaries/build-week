@@ -183,7 +183,8 @@ test('desktop chapters still activate and reduced motion reveals all chapters', 
 });
 
 test('publishes only static launch pages and no mock application bundle', async () => {
-	const htmlFiles = (await readdir('build')).filter((name) => name.endsWith('.html')).sort();
+	const assetsDir = '.cloudflare/output/v1/workers/default/assets';
+	const htmlFiles = (await readdir(assetsDir)).filter((name) => name.endsWith('.html')).sort();
 	expect(htmlFiles).toEqual([
 		'404.html',
 		'about.html',
@@ -191,7 +192,9 @@ test('publishes only static launch pages and no mock application bundle', async 
 		'register.html',
 		'rules.html'
 	]);
-	expect(await readFile('build/register.html', 'utf8')).toContain('No event scheduled yet');
+	expect(await readFile(join(assetsDir, 'register.html'), 'utf8')).toContain(
+		'No event scheduled yet'
+	);
 
 	async function checkBundles(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -205,5 +208,5 @@ test('publishes only static launch pages and no mock application bundle', async 
 			}
 		}
 	}
-	await checkBundles('build/_app');
+	await checkBundles(join(assetsDir, '_app'));
 });

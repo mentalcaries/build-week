@@ -1,6 +1,7 @@
 {
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
+		"rootDirs": [".", ".svelte-kit/types", ".svelte-kit/site/types"],
 		"strict": true,
 		"types": ["$app/types", "node"]
 	},
@@ -11,6 +12,9 @@
 		"prettier.config.js",
 		"eslint.config.js",
 		"playwright.config.ts",
-		"playwright.prototype.config.ts"
+		"playwright.prototype.config.ts",
+		"cloudflare.config.ts",
+		"drizzle.config.ts",
+		"scripts/**/*.ts"
 	]
 }
