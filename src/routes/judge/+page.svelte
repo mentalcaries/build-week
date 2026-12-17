@@ -54,7 +54,7 @@
 
 	<div class="panel">
 		<div class="panel-header">
-			<span class="machine-label text-accent">assigned.submissions</span>
+			<span class="machine-label text-accent">Assigned submissions</span>
 			<span class="text-xs text-muted">
 				{assignments.length}
 				{assignments.length === 1 ? 'PROJECT' : 'PROJECTS'}

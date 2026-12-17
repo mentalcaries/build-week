@@ -32,8 +32,7 @@
 		<section class="shell">
 			<div class="panel mx-auto max-w-[620px]">
 				<div class="panel-header">
-					<span class="machine-label text-accent">judge.invitation</span>
-					<span class="font-mono text-[11px] text-secondary">DEMO TOKEN</span>
+					<span class="machine-label text-accent">Judge invitation</span>
 				</div>
 				<div class="px-5 py-7 sm:px-8 sm:py-9">
 					{#if judge}
@@ -50,7 +49,7 @@
 						</h1>
 						<p class="mt-5 text-sm leading-relaxed text-muted">
 							<span class="text-ink">{judge.name}</span> has been invited to review Build Week submissions.
-							Accepting creates a private judge session.
+							Accept your invitation to see your assigned projects.
 						</p>
 						<div class="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2">
 							<div class="bg-canvas px-4 py-3">
@@ -67,7 +66,7 @@
 							</div>
 							<div class="bg-canvas px-4 py-3">
 								<p class="machine-label mb-1">Link status</p>
-								<p class="text-sm text-accent">Demo / reusable</p>
+								<p class="text-sm text-accent">Active</p>
 							</div>
 						</div>
 
@@ -78,9 +77,7 @@
 
 						<div class="mt-5">
 							<Notice tone="info">
-								Explicit acceptance prevents an email scanner from consuming a production link. This
-								demo invitation is reusable; the Go API will enforce single use, expiry and a secure
-								HttpOnly session cookie.
+								This invitation is for you only. If you weren’t expecting it, contact the organiser.
 							</Notice>
 						</div>
 					{:else}

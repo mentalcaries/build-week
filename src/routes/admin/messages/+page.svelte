@@ -213,8 +213,7 @@
 				email.console<span class="text-accent"><BlinkingCursor /></span>
 			</h1>
 			<p class="mt-3 max-w-[700px] leading-relaxed text-muted">
-				Create reusable participant emails, preview merge fields, and record sends. Real delivery
-				will be handled by the Go API.
+				Write messages for participants and check how they’ll look for each recipient.
 			</p>
 		</div>
 		<button type="button" class="btn btn-primary" onclick={newTemplate}>
@@ -249,7 +248,7 @@
 				<div class="panel">
 					<div class="panel-header">
 						<span class="machine-label text-accent">compose.email</span>
-						<span class="font-mono text-[11px] text-muted">PROTOTYPE / NO DELIVERY</span>
+						<span class="font-mono text-[11px] text-muted">PREVIEW ONLY</span>
 					</div>
 					<form
 						class="px-5 py-5"
@@ -346,7 +345,7 @@
 						</p>
 						{#if kickoffRecorded}
 							<Notice tone="success" title="Kickoff email recorded">
-								The rules email already exists in the prototype send history.
+								The rules email is already in your message history.
 							</Notice>
 						{:else if !kickoffAvailable}
 							<Notice tone="warning">
@@ -374,7 +373,7 @@
 						<pre class="text-sm leading-relaxed whitespace-pre-wrap text-muted">{preview.body}</pre>
 					</div>
 					<p class="mt-3 text-xs text-muted">
-						Prototype only: this records recipients and content. The Go API will deliver email.
+						Check the names and links before saving this message.
 					</p>
 				</div>
 			</div>
@@ -592,7 +591,7 @@
 			<Mail size={13} aria-hidden="true" /> Templates support merge fields
 		</span>
 		<span class="inline-flex items-center gap-2">
-			<Users size={13} aria-hidden="true" /> Audience is snapshotted in the prototype
+			<Users size={13} aria-hidden="true" /> Includes the current recipient list
 		</span>
 		<a href={resolve('/admin/registrants')} class="text-action text-accent">Manage registrants</a>
 	</div>
@@ -606,8 +605,7 @@
 			{audienceCount === 1 ? 'recipient' : 'recipients'}).
 		</p>
 		<Notice tone="warning">
-			This is a prototype action. No email will be delivered. The send will appear in history as
-			“Recorded — not delivered.”
+			This saves the message and recipients to your history without sending an email.
 		</Notice>
 	</div>
 	{#snippet footer()}

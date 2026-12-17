@@ -193,7 +193,7 @@
 
 	{#if !submission}
 		<div class="panel px-6 py-12 text-center">
-			<p class="machine-label mb-3 text-secondary">submission.not_found</p>
+			<p class="machine-label mb-3 text-secondary">Submission unavailable</p>
 			<h1 class="page-title text-ink">This project is unavailable_</h1>
 			<p class="mt-3 text-muted">Return to the review queue or contact the organiser.</p>
 			<a href={resolve('/judge')} class="btn btn-secondary mt-5">Return to queue</a>
@@ -228,7 +228,7 @@
 			<div class="min-w-0 space-y-5">
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">project.brief</span>
+						<span class="machine-label text-accent">Project brief</span>
 						<span class="text-xs text-muted">
 							Submitted {formatSubmittedAt(submission.submittedAt)}
 						</span>
@@ -297,45 +297,12 @@
 						</div>
 					</div>
 				</div>
-
-				<div class="panel">
-					<div class="panel-header">
-						<span class="machine-label text-accent">commit.snapshot</span>
-						<span class="text-xs text-muted">JUDGED AS OF SUBMISSION</span>
-					</div>
-					<div class="overflow-x-auto">
-						<table class="data-table min-w-[520px]">
-							<thead>
-								<tr>
-									<th>Repository</th>
-									<th>Branch</th>
-									<th>Commit</th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each submission.commitSnapshot as commit (commit.repositoryUrl)}
-									<tr>
-										<td class="text-xs break-all">{commit.repositoryUrl}</td>
-										<td class="font-mono text-xs">{commit.defaultBranch}</td>
-										<td class="font-mono text-xs">{commit.commitSha}</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-					<div class="border-t border-line px-4 py-3">
-						<p class="text-xs text-muted">
-							Commit capture is currently a demo snapshot. The Go API will resolve the immutable
-							commit at submission time.
-						</p>
-					</div>
-				</div>
 			</div>
 
 			{#if submitted && existing}
 				<div class="panel min-w-0">
 					<div class="panel-header">
-						<span class="machine-label text-success">your.submitted.review</span>
+						<span class="machine-label text-success">Your submitted review</span>
 						<span class="text-xs text-muted">FINAL</span>
 					</div>
 					<div class="px-5 py-5">

@@ -47,12 +47,11 @@
 		<div class="panel px-5 py-10 text-sm text-muted">Restoring your team results…</div>
 	{:else if !hasSession}
 		<div class="panel mx-auto max-w-[720px] px-6 py-10">
-			<p class="machine-label mb-3 text-warning">results.access</p>
+			<p class="machine-label mb-3 text-warning">Team results</p>
 			<h1 class="page-title text-ink">Open your private team link_</h1>
 			<p class="mt-4 leading-relaxed text-muted">
-				Team results are shared through a reusable private link emailed to every member after
-				release. Open the link from your inbox, or request a fresh submission link to restore this
-				prototype session.
+				Use your team’s private link to view scores and feedback. If you don’t have it, request
+				access with the email address you registered with.
 			</p>
 			<div class="mt-6 flex flex-col gap-2 sm:flex-row">
 				<a href={resolve('/(site)/access')} class="btn btn-primary">Request a link</a>
@@ -95,11 +94,10 @@
 			<div class="space-y-5">
 				{#if !buildWeek.resultRelease}
 					<div class="panel px-5 py-8">
-						<p class="machine-label mb-2 text-warning">results.pending</p>
 						<h2 class="section-title text-ink">Results are not released yet</h2>
 						<p class="mt-3 text-sm leading-relaxed text-muted">
-							The organiser is still collecting independent judge reviews. A feedback email is
-							recorded when final results are released; this prototype does not deliver email.
+							Your team’s scores and feedback will appear here when the organiser releases the
+							results.
 						</p>
 						<div class="mt-5">
 							<Notice tone="info">

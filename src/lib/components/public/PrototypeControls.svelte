@@ -14,19 +14,19 @@
 	{#if open}
 		<div class="w-[310px] border border-accent bg-surface">
 			<div class="flex items-center justify-between border-b border-line bg-bar px-3 py-2.5">
-				<span class="machine-label text-accent">Prototype state</span>
+				<span class="machine-label text-accent">Event preview</span>
 				<button
 					type="button"
 					class="text-muted hover:text-ink"
 					onclick={() => (open = false)}
-					aria-label="Close prototype controls"
+					aria-label="Close preview controls"
 				>
 					<X size={14} aria-hidden="true" />
 				</button>
 			</div>
 			<div class="p-3">
 				<p class="mb-3 text-[12px] leading-relaxed text-muted">
-					Preview the public event lifecycle. Changes live only in this browser.
+					Choose a stage to see what participants see.
 				</p>
 				<div class="grid grid-cols-2 gap-2">
 					{#each states as state (state)}
@@ -43,13 +43,12 @@
 					{/each}
 				</div>
 				<div class="mt-3 flex items-center justify-between border-t border-line pt-3">
-					<span class="text-[11px] text-muted">FRONTEND ONLY</span>
 					<button
 						type="button"
 						class="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-accent"
 						onclick={() => buildWeek.reset()}
 					>
-						<RotateCcw size={11} aria-hidden="true" /> Reset prototype
+						<RotateCcw size={11} aria-hidden="true" /> Reset all preview data
 					</button>
 				</div>
 			</div>

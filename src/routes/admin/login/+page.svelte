@@ -5,7 +5,6 @@
 	import PublicFooter from '#lib/components/public/PublicFooter.svelte';
 	import PublicHeader from '#lib/components/public/PublicHeader.svelte';
 	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
-	import Notice from '#lib/components/ui/Notice.svelte';
 	import { DEMO_ADMIN_EMAIL } from '#lib/mock/data.js';
 	import { buildWeek, isValidEmail } from '#lib/services/mock-build-week.svelte.js';
 
@@ -57,23 +56,11 @@
 						Sign in to configure the event, place solo builders into teams, review registrations,
 						and keep everyone in the loop.
 					</p>
-					<div
-						class="mt-8 max-w-[500px] border-t border-line pt-5 text-[14px] leading-[1.7] text-muted"
-					>
-						<p>Production access is restricted to allowlisted organiser emails.</p>
-						<p>Production links are single-use and expire after 15 minutes.</p>
-						<p class="mt-4 text-secondary">
-							// prototype demo accepts any valid email without sending a link
-						</p>
-					</div>
 				</div>
 
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">admin.login</span>
-						<span class="font-mono text-[12px] text-secondary">
-							{requested ? 'LINK READY' : 'DEMO ACCESS'}
-						</span>
+						<span class="machine-label text-accent">Organiser access</span>
 					</div>
 
 					{#if requested}
@@ -83,23 +70,16 @@
 							>
 								<Mail size={18} strokeWidth={1.8} aria-hidden="true" />
 							</div>
-							<p class="machine-label mb-2 text-accent">admin_link.requested</p>
 							<h2
 								class="font-display text-[clamp(1.7rem,4vw,2.1rem)] leading-none font-semibold text-ink"
 							>
-								Check your inbox<BlinkingCursor />
+								Confirm your email<BlinkingCursor />
 							</h2>
 							<p class="mt-4 text-[15px] leading-relaxed text-muted">
-								In production, a single-use link would be sent if
-								<span class="text-ink">{email}</span> were an allowlisted organiser. This prototype does
-								not send email.
+								Continue as <span class="break-all text-ink">{email}</span>?
 							</p>
 
-							<div class="mt-6 border border-dashed border-secondary/60 bg-canvas px-4 py-4">
-								<p class="machine-label mb-2 text-secondary">prototype shortcut</p>
-								<p class="mb-3 text-[13px] leading-relaxed text-muted">
-									No email will be sent. Continue directly with the demo organiser session.
-								</p>
+							<div class="mt-6">
 								<button type="button" class="btn btn-primary w-full" onclick={continueToDashboard}>
 									Continue to dashboard <ArrowRight size={14} aria-hidden="true" />
 								</button>
@@ -143,15 +123,8 @@
 							</div>
 
 							<button type="submit" class="btn btn-primary mt-5 w-full">
-								Email my admin link <ArrowRight size={14} aria-hidden="true" />
+								Continue <ArrowRight size={14} aria-hidden="true" />
 							</button>
-
-							<div class="mt-5 border-t border-line pt-5">
-								<Notice tone="info">
-									<span class="text-secondary">// prototype</span> Admin authentication is simulated.
-									The sample email is prefilled for previewing the console.
-								</Notice>
-							</div>
 						</form>
 					{/if}
 				</div>

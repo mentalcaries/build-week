@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import PublicFooter from '#lib/components/public/PublicFooter.svelte';
 	import PublicHeader from '#lib/components/public/PublicHeader.svelte';
-	import Notice from '#lib/components/ui/Notice.svelte';
 	import { buildWeek, isValidEmail } from '#lib/services/mock-build-week.svelte.js';
 	import type { Judge } from '#lib/types.js';
 
@@ -43,8 +42,7 @@
 					</p>
 					<h1 class="display-title text-ink">Review<br />the<br />work_</h1>
 					<p class="mt-6 max-w-[560px] text-[16px] leading-[1.7] text-muted">
-						Judges are invited by the event organisers. Enter the invited email address to request
-						your private magic link.
+						Review your assigned projects, score each entry and share feedback with the teams.
 					</p>
 					<div
 						class="mt-8 max-w-[560px] border-t border-line pt-5 text-sm leading-relaxed text-muted"
@@ -59,40 +57,30 @@
 
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">judge.access</span>
-						<span class="font-mono text-[11px] text-secondary">MAGIC LINK</span>
+						<span class="machine-label text-accent">Judge access</span>
 					</div>
 
 					{#if requested}
 						<div class="px-5 py-7 sm:px-7 sm:py-8" aria-live="polite">
-							<p class="machine-label mb-2 text-accent">request.received</p>
 							<h2
 								class="font-display text-[clamp(1.6rem,4vw,2rem)] leading-none font-semibold text-ink"
 							>
-								Check your inbox
+								Your invitation
 							</h2>
-							<p class="mt-4 text-sm leading-relaxed text-muted">
-								If this email belongs to an invited judge, a sign-in link is on its way. The same
-								response is shown for every email address.
-							</p>
-
-							<div class="mt-6 border border-dashed border-secondary/60 bg-canvas px-4 py-4">
-								<p class="machine-label mb-2 text-secondary">prototype shortcut</p>
+							<div class="mt-6">
 								{#if matchedJudge}
 									<p class="mb-3 text-sm leading-relaxed text-muted">
-										No email will be sent. Continue as
-										<span class="text-ink">{matchedJudge.name}</span> to preview judging.
+										Continue as <span class="text-ink">{matchedJudge.name}</span>.
 									</p>
 									<a
 										href={resolve('/judge/access/[token]', { token: matchedJudge.inviteToken })}
 										class="text-action text-accent"
 									>
-										Open demo invitation <ArrowRight size={12} aria-hidden="true" />
+										Open invitation <ArrowRight size={12} aria-hidden="true" />
 									</a>
 								{:else}
 									<p class="text-sm leading-relaxed text-muted">
-										This address is not in the prototype judge list. Ask an organiser to invite it
-										first.
+										Check the email address on your invitation or contact the organiser.
 									</p>
 								{/if}
 							</div>
@@ -113,8 +101,7 @@
 								Judge sign in
 							</h2>
 							<p class="mt-3 text-sm leading-relaxed text-muted">
-								Only invited judges can request a review session. Production links are single-use
-								and expire after 15 minutes; this demo link remains reusable.
+								Use the email address on your invitation.
 							</p>
 							<div class="mt-6">
 								<label class="field-label" for="judge-email">Invited email address *</label>
@@ -134,12 +121,6 @@
 							<button type="submit" class="btn btn-primary mt-5 w-full">
 								Request my judge link <ArrowRight size={14} aria-hidden="true" />
 							</button>
-							<div class="mt-5">
-								<Notice tone="info">
-									<span class="text-secondary">Prototype:</span> invitation verification and sessions
-									will be enforced by the Go API.
-								</Notice>
-							</div>
 						</form>
 					{/if}
 				</div>

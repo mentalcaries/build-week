@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function signInAsOrganiser(page: Page) {
 	await page.goto('/admin/login');
-	await page.getByRole('button', { name: /Email my admin link/i }).click();
-	await expect(page.getByRole('heading', { name: /Check your inbox/i })).toBeVisible();
+	await page.getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect(page.getByRole('heading', { name: /Confirm your email/i })).toBeVisible();
 	await page.getByRole('button', { name: /Continue to dashboard/i }).click();
 	await expect(page.getByRole('heading', { name: /event\.config/i })).toBeVisible();
 }
@@ -14,7 +14,7 @@ async function completeJudgeReviewAndRelease(page: Page) {
 	await page.goto('/judge/access');
 	await page.locator('#judge-email').fill('judge@example.com');
 	await page.getByRole('button', { name: /Request my judge link/i }).click();
-	await page.getByRole('link', { name: /Open demo invitation/i }).click();
+	await page.getByRole('link', { name: /Open invitation/i }).click();
 	await page.getByRole('button', { name: /Accept and start reviewing/i }).click();
 	await page.getByRole('link', { name: /Start review/i }).click();
 
@@ -261,10 +261,10 @@ test('filters solo builders from the team screen shortcut', async ({ page }) => 
 test('opens passwordless access and submits one final project', async ({ page }) => {
 	await page.goto('/access');
 	await page.locator('#access-email').fill('maya@example.com');
-	await page.getByRole('button', { name: /Email my submission link/i }).click();
-	await expect(page.getByRole('heading', { name: /Check your inbox/i })).toBeVisible();
+	await page.getByRole('button', { name: /Get submission link/i }).click();
+	await expect(page.getByRole('heading', { name: /Team access/i })).toBeVisible();
 
-	await page.getByRole('link', { name: /Open demo link/i }).click();
+	await page.getByRole('link', { name: /Open submission link/i }).click();
 	await expect(page.getByRole('heading', { name: /You’re on the team/i })).toBeVisible();
 	await page.getByRole('button', { name: /Accept link and open submission/i }).click();
 	await expect(page.getByRole('heading', { name: /SHOW YOUR WORK/i })).toBeVisible();
@@ -403,7 +403,7 @@ test('completes the independent judge review and releases team feedback', async 
 	await page.goto('/judge/access');
 	await page.locator('#judge-email').fill('judge@example.com');
 	await page.getByRole('button', { name: /Request my judge link/i }).click();
-	await page.getByRole('link', { name: /Open demo invitation/i }).click();
+	await page.getByRole('link', { name: /Open invitation/i }).click();
 	await page.getByRole('button', { name: /Accept and start reviewing/i }).click();
 	await expect(page.getByRole('heading', { name: /Review queue/i })).toBeVisible();
 	await page.getByRole('link', { name: /Start review/i }).click();
@@ -495,8 +495,8 @@ test('completes the independent judge review and releases team feedback', async 
 
 	await page.goto('/access');
 	await page.locator('#access-email').fill('tomas@example.com');
-	await page.getByRole('button', { name: /Email my submission link/i }).click();
-	await page.getByRole('link', { name: /Open demo link/i }).click();
+	await page.getByRole('button', { name: /Get submission link/i }).click();
+	await page.getByRole('link', { name: /Open submission link/i }).click();
 	await page.getByRole('button', { name: /Accept link and open submission/i }).click();
 	await page.goto('/results');
 	await expect(page.getByRole('heading', { name: /Your results/i })).toBeVisible();
@@ -542,9 +542,9 @@ test('scopes access and submission to a newly registered team', async ({ page })
 
 	await page.getByRole('link', { name: /Request submission link/i }).click();
 	await page.locator('#access-email').fill('captain.scope@example.com');
-	await page.getByRole('button', { name: /Email my submission link/i }).click();
+	await page.getByRole('button', { name: /Get submission link/i }).click();
 	await expect(page.getByText(/Scoped Crew/i)).toBeVisible();
-	await page.getByRole('link', { name: /Open demo link/i }).click();
+	await page.getByRole('link', { name: /Open submission link/i }).click();
 	await expect(page.getByRole('heading', { name: /You’re on the team/i })).toBeVisible();
 	await expect(page.getByRole('main')).toContainText('Scoped Crew');
 	await page.getByRole('button', { name: /Accept link and open submission/i }).click();
@@ -568,8 +568,8 @@ test('pins an open submission confirmation to its original team across tabs', as
 }) => {
 	await page.goto('/access');
 	await page.locator('#access-email').fill('maya@example.com');
-	await page.getByRole('button', { name: /Email my submission link/i }).click();
-	await page.getByRole('link', { name: /Open demo link/i }).click();
+	await page.getByRole('button', { name: /Get submission link/i }).click();
+	await page.getByRole('link', { name: /Open submission link/i }).click();
 	await page.getByRole('button', { name: /Accept link and open submission/i }).click();
 
 	await page.locator('#project-name').fill('Byte Me Project');
@@ -584,8 +584,8 @@ test('pins an open submission confirmation to its original team across tabs', as
 	const otherTeamPage = await context.newPage();
 	await otherTeamPage.goto('/access');
 	await otherTeamPage.locator('#access-email').fill('tomas@example.com');
-	await otherTeamPage.getByRole('button', { name: /Email my submission link/i }).click();
-	await otherTeamPage.getByRole('link', { name: /Open demo link/i }).click();
+	await otherTeamPage.getByRole('button', { name: /Get submission link/i }).click();
+	await otherTeamPage.getByRole('link', { name: /Open submission link/i }).click();
 	await otherTeamPage.getByRole('button', { name: /Accept link and open submission/i }).click();
 	await expect(otherTeamPage.getByRole('complementary')).toContainText('Null Pointer');
 
@@ -676,8 +676,8 @@ test('keeps the public and submission layouts within a mobile viewport', async (
 
 	await page.goto('/access');
 	await page.locator('#access-email').fill('maya@example.com');
-	await page.getByRole('button', { name: /Email my submission link/i }).click();
-	await page.getByRole('link', { name: /Open demo link/i }).click();
+	await page.getByRole('button', { name: /Get submission link/i }).click();
+	await page.getByRole('link', { name: /Open submission link/i }).click();
 	await page.getByRole('button', { name: /Accept link and open submission/i }).click();
 	await expect(page.locator('#app-url')).toBeVisible();
 	await expect
@@ -714,7 +714,7 @@ test('keeps the judge review pages within a mobile viewport', async ({ page }) =
 	await page.goto('/judge/access');
 	await page.locator('#judge-email').fill('judge@example.com');
 	await page.getByRole('button', { name: /Request my judge link/i }).click();
-	await page.getByRole('link', { name: /Open demo invitation/i }).click();
+	await page.getByRole('link', { name: /Open invitation/i }).click();
 	await page.getByRole('button', { name: /Accept and start reviewing/i }).click();
 	await expect(page.getByRole('heading', { name: /Review queue/i })).toBeVisible();
 	await expect

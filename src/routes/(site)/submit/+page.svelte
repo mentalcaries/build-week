@@ -218,14 +218,13 @@
 
 			<div class="mt-7 border border-line bg-surface">
 				<div class="panel-header">
-					<span class="machine-label">registered.team</span>
-					<span class="font-mono text-[11px] text-muted">VERIFIED</span>
+					<span class="machine-label">Your team</span>
 				</div>
 				<div class="px-4 py-4">
 					<p class="font-display text-[21px] font-semibold text-ink">
 						{team?.name ?? 'Team pending'}
 					</p>
-					<p class="mt-1 text-[12px] text-muted">team_id: {team?.code ?? '—'}</p>
+					<p class="mt-1 text-[12px] text-muted">Team code: {team?.code ?? '—'}</p>
 					<div class="mt-4 border-t border-line pt-3">
 						<p class="machine-label mb-1">Submitting as</p>
 						<p class="text-[14px] text-ink">{memberName}</p>
@@ -234,8 +233,8 @@
 			</div>
 
 			<div class="mt-4 border-l border-secondary/60 pl-3 text-[12px] leading-relaxed text-muted">
-				Team is linked from your registration, not matched from free-text input. Access is
-				represented by a private email link in this prototype.
+				We use the team on your registration. If it’s incorrect, contact the organiser before
+				submitting.
 			</div>
 		</aside>
 
@@ -253,7 +252,7 @@
 			{#if !sessionReady}
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">submission.access</span>
+						<span class="machine-label text-accent">Submission access</span>
 						<span class="font-mono text-[12px] text-secondary">CHECKING CONTEXT</span>
 					</div>
 					<div class="px-5 py-10 text-[14px] text-muted">Restoring team access…</div>
@@ -261,11 +260,10 @@
 			{:else if !team}
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">submission.access</span>
+						<span class="machine-label text-accent">Submission access</span>
 						<span class="font-mono text-[12px] text-secondary">NO TEAM ASSIGNMENT</span>
 					</div>
 					<div class="px-5 py-8 sm:px-7">
-						<p class="machine-label mb-3 text-secondary">access.pending</p>
 						<h2
 							class="font-display text-[clamp(1.8rem,5vw,2.4rem)] leading-none font-semibold text-ink"
 						>
@@ -283,7 +281,7 @@
 			{:else if existing}
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">project.submitted</span>
+						<span class="machine-label text-accent">Project submitted</span>
 						<span class="font-mono text-[12px] text-secondary">FINAL / LOCKED</span>
 					</div>
 					<div class="px-5 py-7 sm:px-7 sm:py-8">
@@ -292,7 +290,6 @@
 						>
 							<Check size={21} strokeWidth={2} aria-hidden="true" />
 						</div>
-						<p class="machine-label mb-2 text-accent">submission.complete</p>
 						<h2
 							class="font-display text-[clamp(2rem,5vw,2.8rem)] leading-none font-semibold text-ink uppercase"
 						>
@@ -377,15 +374,6 @@
 							</div>
 						</div>
 
-						<div class="mt-6">
-							<Notice tone="info">
-								<span class="text-secondary">// commit capture pending backend</span> The final submission
-								timestamp is saved. When the backend and GitHub integration are added, the latest commit
-								on each repository’s default branch at or before this moment will be stored immutably
-								for judging.
-							</Notice>
-						</div>
-
 						<div class="mt-6 flex flex-col gap-2 sm:flex-row">
 							<a href={resolve('/(site)/results')} class="btn btn-primary">
 								{buildWeek.resultRelease ? 'View results and feedback' : 'View results status'}
@@ -400,11 +388,10 @@
 			{:else if !isOpen}
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">submission.closed</span>
+						<span class="machine-label text-accent">Submissions closed</span>
 						<span class="font-mono text-[12px] text-secondary">PROJECTS LOCKED</span>
 					</div>
 					<div class="px-5 py-8 sm:px-7">
-						<p class="machine-label mb-3 text-secondary">submission.status</p>
 						<h2
 							class="font-display text-[clamp(1.8rem,5vw,2.4rem)] leading-none font-semibold text-ink"
 						>
@@ -420,7 +407,7 @@
 			{:else}
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-accent">project.submit</span>
+						<span class="machine-label text-accent">Submit your project</span>
 						<span class="font-mono text-[12px] text-secondary">* REQUIRED</span>
 					</div>
 
@@ -698,20 +685,10 @@
 			</div>
 		</div>
 
-		<div class="border border-line bg-canvas px-4 py-3 text-[13px] leading-relaxed">
-			<p class="mb-2 text-secondary">// judging snapshot</p>
-			<p>
-				We’ll judge the latest commit on each repository’s default branch at or before your
-				confirmation time. Later changes won’t be included.
-			</p>
-			<p class="mt-2 text-muted">
-				Commit resolution is not connected in this frontend prototype; the final implementation is
-				part of the backend phase.
-			</p>
-		</div>
+		<p>Check that judges can open your project, repositories and video before you confirm.</p>
 
 		<div class="border border-line bg-canvas px-4 py-3">
-			<p class="machine-label mb-2">Submission snapshot</p>
+			<p class="machine-label mb-2">Submission details</p>
 			<p class="text-sm text-ink">
 				{projectType === 'full-stack' ? 'Full-stack' : 'Frontend only'} · maximum
 				{PROJECT_CAPS[projectType]} points

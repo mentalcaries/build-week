@@ -43,6 +43,6 @@
 	</div>
 {:else}
 	<div class="flex min-h-screen items-center justify-center bg-canvas">
-		<p class="machine-label">checking.judge_session_</p>
+		<p class="machine-label">Loading your reviews…</p>
 	</div>
 {/if}

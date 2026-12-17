@@ -2,7 +2,6 @@
 	import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
-	import Notice from '#lib/components/ui/Notice.svelte';
 	import { buildWeek, isValidEmail } from '#lib/services/mock-build-week.svelte.js';
 	import type { ParticipantAccessLink } from '#lib/types.js';
 
@@ -49,8 +48,7 @@
 				YOUR TEAM.<br />YOUR<br />PROJECT<BlinkingCursor />
 			</h1>
 			<p class="mt-6 max-w-[540px] text-[16px] leading-[1.7] text-muted">
-				Get a private link to your team’s submission form. Use the email address you registered
-				with—no new account needed.
+				Use the email address you registered with to access your team’s submission.
 			</p>
 
 			<div
@@ -58,13 +56,12 @@
 			>
 				<p>Only registered team members can submit.</p>
 				<p>The form is linked to your team automatically.</p>
-				<p class="mt-4 text-secondary">// verified email. private submission.</p>
 			</div>
 		</div>
 
 		<div class="panel min-w-0">
 			<div class="panel-header">
-				<span class="machine-label text-accent">submission.access</span>
+				<span class="machine-label text-accent">Submission access</span>
 				<span class="font-mono text-[12px] text-secondary">NO ACCOUNT NEEDED</span>
 			</div>
 
@@ -75,35 +72,26 @@
 					>
 						<Mail size={18} strokeWidth={1.8} aria-hidden="true" />
 					</div>
-					<p class="machine-label mb-2 text-accent">request.received</p>
 					<h2
 						class="font-display text-[clamp(1.6rem,4vw,2rem)] leading-none font-semibold text-ink"
 					>
-						Check your inbox<BlinkingCursor />
+						Team access<BlinkingCursor />
 					</h2>
-					<p class="mt-4 text-[15px] leading-relaxed text-muted">
-						If this email belongs to a registered team, a submission link is on its way. The same
-						response is shown for every address.
-					</p>
-
-					<div class="mt-6 border border-dashed border-secondary/60 bg-canvas px-4 py-4">
-						<p class="machine-label mb-2 text-secondary">prototype shortcut</p>
+					<div class="mt-6">
 						{#if demoLink}
 							<p class="mb-3 text-[13px] leading-relaxed text-muted">
-								No email will be sent. Continue as <span class="text-ink">{demoLink.name}</span> for
-								<span class="text-ink">{accessTeam?.name ?? 'your team'}</span> to preview the team-scoped
-								submission flow. This demo link expires after 15 minutes and can only be used once.
+								Continue as <span class="text-ink">{demoLink.name}</span> for
+								<span class="text-ink">{accessTeam?.name ?? 'your team'}</span>.
 							</p>
 							<a
 								href={resolve('/(site)/access/[token]', { token: demoLink.token })}
 								class="text-action text-accent"
 							>
-								Open demo link <ArrowRight size={12} aria-hidden="true" />
+								Open submission link <ArrowRight size={12} aria-hidden="true" />
 							</a>
 						{:else}
 							<p class="text-[13px] leading-relaxed text-muted">
-								No matching prototype registration was found. The production API returns the same
-								generic response for every email address.
+								Check your registration email or contact the organiser for help.
 							</p>
 						{/if}
 					</div>
@@ -121,11 +109,10 @@
 					<h2
 						class="font-display text-[clamp(1.55rem,4vw,2rem)] leading-none font-semibold text-ink"
 					>
-						Email me a private link
+						Find your team
 					</h2>
 					<p class="mt-3 text-[14px] leading-relaxed text-muted">
-						We’ll email a single-use link if this address belongs to a registered team. It expires
-						after 15 minutes.
+						Your submission link works once and expires after 15 minutes.
 					</p>
 
 					<div class="mt-6">
@@ -147,19 +134,12 @@
 					</div>
 
 					<button type="submit" class="btn btn-primary mt-5 w-full">
-						Email my submission link <ArrowRight size={14} aria-hidden="true" />
+						Get submission link <ArrowRight size={14} aria-hidden="true" />
 					</button>
 
 					<p class="mt-4 text-[12px] leading-relaxed text-muted">
 						Wrong email or no team yet? Contact the organiser.
 					</p>
-
-					<div class="mt-6 border-t border-line pt-5">
-						<Notice tone="info">
-							<span class="text-secondary">// prototype</span> The access request is simulated.
-							{buildWeek.registrants.length} sample registrations are available in the local admin data.
-						</Notice>
-					</div>
 				</form>
 			{/if}
 		</div>

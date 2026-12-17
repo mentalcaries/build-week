@@ -1151,7 +1151,7 @@
 				<p class="field-error">{inviteErrors.email}</p>
 			{:else}
 				<p class="field-help">
-					No email is sent in the prototype. Copy the invite from the roster.
+					Copy the invitation link from the roster and share it privately with the judge.
 				</p>
 			{/if}
 		</div>

@@ -30,5 +30,5 @@
 		</section>
 	</main>
 
-	<PublicFooter showArchive={false} prototype={false} />
+	<PublicFooter showArchive={false} />
 </div>

@@ -2,8 +2,7 @@
 	import { resolve } from '$app/paths';
 	import ThemeToggle from '#lib/components/ui/ThemeToggle.svelte';
 
-	let { showArchive = true, prototype = true }: { showArchive?: boolean; prototype?: boolean } =
-		$props();
+	let { showArchive = true }: { showArchive?: boolean } = $props();
 </script>
 
 <footer class="mt-auto border-t border-line bg-canvas print:hidden">
@@ -15,9 +14,6 @@
 			{/if}
 		</div>
 		<div class="flex items-center justify-between gap-4 sm:justify-end">
-			{#if prototype}
-				<span class="text-[12px] text-muted">FRONTEND PROTOTYPE</span>
-			{/if}
 			<ThemeToggle />
 		</div>
 	</div>

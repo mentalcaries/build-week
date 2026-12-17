@@ -321,7 +321,7 @@ export const seedData: BuildWeekData = {
 			name: 'Submission receipt',
 			category: 'submission',
 			subject: 'Build Week submission received',
-			body: 'Hi {{participant.name}},\n\nWe received {{team.name}}’s project submission.\n\nYour submission is now locked. The announced commit snapshot will be used for judging.\n\nView your submission: {{submission.url}}',
+			body: 'Hi {{participant.name}},\n\nWe received {{team.name}}’s project submission.\n\nYour submission is now final and can’t be edited or replaced.\n\nView your submission: {{submission.url}}',
 			updatedAt: '2026-12-03T09:00:00.000Z'
 		},
 		{

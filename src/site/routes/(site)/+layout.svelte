@@ -11,5 +11,5 @@
 	<main class="flex-1">
 		{@render children()}
 	</main>
-	<PublicFooter showArchive={false} prototype={false} />
+	<PublicFooter showArchive={false} />
 </div>

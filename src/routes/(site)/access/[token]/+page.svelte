@@ -33,10 +33,7 @@
 	<div class="mx-auto w-full max-w-[600px]">
 		<div class="panel">
 			<div class="panel-header">
-				<span class="machine-label text-accent">
-					{accessLink ? 'submission.access / confirmed' : 'submission.access / unavailable'}
-				</span>
-				<span class="font-mono text-[12px] text-secondary">DEMO TOKEN</span>
+				<span class="machine-label text-accent"> Submission access </span>
 			</div>
 
 			<div class="px-5 py-7 sm:px-8 sm:py-9">
@@ -52,7 +49,7 @@
 					</div>
 					<p class="machine-label mb-3 flex items-center gap-2 text-accent">
 						<ShieldCheck size={12} aria-hidden="true" />
-						{team ? 'Identity verified' : 'No team assignment'}
+						{team ? 'Team found' : 'No team assignment'}
 					</p>
 					<h1
 						class="font-display text-[clamp(2rem,6vw,3rem)] leading-none font-semibold text-ink uppercase"
@@ -65,8 +62,8 @@
 					</h1>
 					<p class="mt-5 text-[15px] leading-relaxed text-muted">
 						{#if team}
-							This private link is linked to <span class="text-ink">{team.name}</span>. Continue to
-							the team’s submission form as {accessLink.name}.
+							Continue as {accessLink.name} to submit a project for
+							<span class="text-ink">{team.name}</span>.
 						{:else}
 							<span class="text-ink">{accessLink.name}</span> is registered, but the organiser has not
 							placed them in a team yet. A submission cannot be opened until that assignment is made.
@@ -79,7 +76,7 @@
 							<p class="text-[14px] text-ink">{team?.name ?? 'Unassigned'}</p>
 						</div>
 						<div class="bg-canvas px-4 py-3">
-							<p class="machine-label mb-1">Team id</p>
+							<p class="machine-label mb-1">Team code</p>
 							<p class="text-[14px] text-ink">{team?.code ?? '—'}</p>
 						</div>
 						<div class="bg-canvas px-4 py-3">
@@ -88,7 +85,7 @@
 						</div>
 						<div class="bg-canvas px-4 py-3">
 							<p class="machine-label mb-1">Link status</p>
-							<p class="text-[14px] text-accent">Demo / single use</p>
+							<p class="text-[14px] text-accent">Single use</p>
 						</div>
 					</div>
 
@@ -105,8 +102,8 @@
 
 					<div class="mt-5">
 						<Notice tone="info">
-							This demo token expires after 15 minutes and is consumed only when you accept it. The
-							Go API will issue the secure HttpOnly participant session.
+							This link expires 15 minutes after you request it. If you didn’t request it, close
+							this page.
 						</Notice>
 					</div>
 				{:else}

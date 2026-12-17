@@ -24,4 +24,7 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<p class="bg-bar px-4 py-2 text-center text-xs text-secondary print:hidden">
+	Preview only · Changes stay on this device. No emails are sent.
+</p>
 {@render children()}

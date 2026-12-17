@@ -62,7 +62,7 @@
 
 	{#if view.state !== 'ok'}
 		<div class="panel mx-auto max-w-[720px] px-6 py-10">
-			<p class="machine-label mb-3 text-warning">results.link</p>
+			<p class="machine-label mb-3 text-warning">Team results</p>
 			{#if view.state === 'unknown' || view.state === 'revoked'}
 				<h1 class="page-title text-ink">This results link is not available_</h1>
 				<p class="mt-4 leading-relaxed text-muted">
@@ -119,7 +119,7 @@
 				{#if submission}
 					<div class="panel">
 						<div class="panel-header">
-							<span class="machine-label text-accent">project.summary</span>
+							<span class="machine-label text-accent">Project summary</span>
 							<span class="text-xs text-muted">
 								{submission.projectType === 'full-stack' ? 'FULL-STACK' : 'FRONTEND ONLY'}
 							</span>
@@ -147,7 +147,7 @@
 
 				<div class="panel">
 					<div class="panel-header">
-						<span class="machine-label text-success">result.released</span>
+						<span class="machine-label text-success">Results released</span>
 						<span class="text-xs text-muted">
 							{view.release ? formatSubmittedAt(view.release.releasedAt) : ''}
 						</span>
@@ -218,7 +218,7 @@
 
 				<details class="panel">
 					<summary class="panel-header cursor-pointer">
-						<span class="machine-label text-accent">full.reviews</span>
+						<span class="machine-label text-accent">Full reviews</span>
 						<span class="flex items-center gap-2 text-xs text-muted">
 							{view.entry?.feedback.length ?? 0} ANONYMISED
 							{view.entry?.feedback.length === 1 ? 'REVIEW' : 'REVIEWS'}
@@ -295,7 +295,7 @@
 				{#if submission}
 					<div class="panel">
 						<div class="panel-header">
-							<span class="machine-label text-accent">project.links</span>
+							<span class="machine-label text-accent">Project links</span>
 							<span class="text-xs text-muted">PUBLIC</span>
 						</div>
 						<div class="space-y-3 px-5 py-5">
