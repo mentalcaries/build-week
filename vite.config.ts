@@ -8,7 +8,10 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
-			files: { routes: 'src/site/routes' },
+			files: {
+				routes: 'src/site/routes',
+				hooks: { server: 'src/site/hooks.server' }
+			},
 			outDir: '.svelte-kit/site',
 			compilerOptions: {
 				runes: ({ filename }) =>

@@ -84,9 +84,6 @@ test('unpublished routes return real 404s rather than a SPA fallback or redirect
 	request
 }) => {
 	for (const path of [
-		'/admin',
-		'/admin/login',
-		'/admin/event',
 		'/judge',
 		'/judge/access',
 		'/access',
@@ -107,7 +104,9 @@ test('unpublished routes return real 404s rather than a SPA fallback or redirect
 	}
 });
 
-test('public page content is prerendered and usable without JavaScript', async ({ browser }) => {
+test('public pages and the closed registration page work without JavaScript', async ({
+	browser
+}) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	for (const entry of pages) {
@@ -182,19 +181,11 @@ test('desktop chapters still activate and reduced motion reveals all chapters', 
 	}
 });
 
-test('publishes only static launch pages and no mock application bundle', async () => {
+test('publishes only the expected static pages and no mock application bundle', async () => {
+	// Cloudflare Workers Build Output Specification (adapter-cloudflare v10).
 	const assetsDir = '.cloudflare/output/v1/workers/default/assets';
 	const htmlFiles = (await readdir(assetsDir)).filter((name) => name.endsWith('.html')).sort();
-	expect(htmlFiles).toEqual([
-		'404.html',
-		'about.html',
-		'index.html',
-		'register.html',
-		'rules.html'
-	]);
-	expect(await readFile(join(assetsDir, 'register.html'), 'utf8')).toContain(
-		'No event scheduled yet'
-	);
+	expect(htmlFiles).toEqual(['404.html', 'about.html', 'index.html', 'rules.html']);
 
 	async function checkBundles(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -205,6 +196,9 @@ test('publishes only static launch pages and no mock application bundle', async 
 				expect(content, path).not.toContain('build-week-prototype-v2');
 				expect(content, path).not.toContain('organiser@example.com');
 				expect(content, path).not.toContain('judge@example.com');
+				expect(content, path).not.toMatch(
+					/phase 02 complete|session\.checks|Neon Postgres|authentication foundation|checked against the database|prototype shortcut|backend phase|preview only · changes stay/i
+				);
 			}
 		}
 	}

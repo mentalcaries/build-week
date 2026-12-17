@@ -2,6 +2,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
+	let {
+		hasEvent = true,
+		showLaterFeatures = true
+	}: { hasEvent?: boolean; showLaterFeatures?: boolean } = $props();
 	const items = [
 		{ label: 'Events', href: '/admin/events' },
 		{ label: 'Event settings', href: '/admin/event' },
@@ -17,7 +21,7 @@
 
 <nav class="border-b border-line bg-bar" aria-label="Admin navigation">
 	<div class="shell flex flex-wrap sm:flex-nowrap">
-		{#each items as item (item.href)}
+		{#each items.filter((item, index) => index === 0 || (hasEvent && (showLaterFeatures || index < 5))) as item (item.href)}
 			{@const active =
 				current === item.href || (item.href !== '/admin/event' && current.startsWith(item.href))}
 			<a

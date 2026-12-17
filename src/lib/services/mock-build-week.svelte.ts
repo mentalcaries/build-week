@@ -1,5 +1,5 @@
 import { browser } from '$app/env';
-import { SvelteDate, SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { seedData, seedHistoryWorkspace } from '#lib/mock/data.js';
 import type {
 	AccessLinkResult,
@@ -60,6 +60,23 @@ import {
 	validateScores
 } from '#lib/judging/rubric.js';
 import { formatEventDate, zonedDateTimeToDate } from '#lib/utils/format.js';
+import {
+	countTeamMembers,
+	isTeamChangesLocked,
+	isValidEmail,
+	normalizeEmail,
+	normalizeTeamName,
+	teamCode
+} from '#lib/utils/roster.js';
+
+export {
+	isTeamChangesLocked,
+	isValidEmail,
+	normalizeEmail,
+	normalizeTeamName,
+	teamChangesLockAt,
+	teamCode
+} from '#lib/utils/roster.js';
 import type { BuildWeekService } from './contracts';
 
 export const PROTOTYPE_STORAGE_KEY = 'build-week-prototype-v2';
@@ -123,38 +140,6 @@ function eventDateRange(event: EventConfig): string {
 	return `${start} – ${end}`;
 }
 
-export function normalizeEmail(email: string): string {
-	return email.trim().toLowerCase();
-}
-
-export function normalizeTeamName(name: string): string {
-	return name.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-export function isValidEmail(email: string): boolean {
-	return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email));
-}
-
-export function teamCode(name: string): string {
-	return `HS-${name
-		.trim()
-		.toUpperCase()
-		.replace(/[^A-Z0-9]+/g, '-')
-		.replace(/^-|-$/g, '')}`;
-}
-
-export function teamChangesLockAt(event: EventConfig): Date | null {
-	const start = zonedDateTimeToDate(event.buildStart, event.timezone);
-	if (!start) return null;
-	return new SvelteDate(start.getTime() - 24 * 60 * 60 * 1000);
-}
-
-export function isTeamChangesLocked(event: EventConfig, at = Date.now()): boolean {
-	if (event.lifecycle === 'progress') return true;
-	const lockAt = teamChangesLockAt(event);
-	return Boolean(lockAt && at >= lockAt.getTime());
-}
-
 function id(prefix: string): string {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -164,10 +149,6 @@ function resultToken(): string {
 		return `res_${crypto.randomUUID().replace(/-/g, '').slice(0, 24)}`;
 	}
 	return `res_${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
-}
-
-function countTeamMembers(registrants: BuildWeekData['registrants'], teamId: string): number {
-	return registrants.filter((registrant) => registrant.teamId === teamId).length;
 }
 
 function activeJudges(judges: Judge[]): Judge[] {
@@ -1283,7 +1264,7 @@ class MockBuildWeekService implements BuildWeekService {
 			previousTeamId
 		);
 		this.persist();
-		return { ok: true, message: `${registrant.name} removed from the prototype list.` };
+		return { ok: true, message: `${registrant.name} removed from the registration list.` };
 	}
 
 	saveDraft(draft: Omit<SubmissionDraft, 'updatedAt'>): ActionResult {

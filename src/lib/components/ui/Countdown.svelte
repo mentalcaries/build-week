@@ -1,13 +1,26 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 
-	let { target, compact = false }: { target: string; compact?: boolean } = $props();
-	let now = $state(Date.now());
+	let {
+		target,
+		compact = false,
+		label = 'Countdown to the next build',
+		completeText = 'Build start reached',
+		asOf
+	}: {
+		target: string;
+		compact?: boolean;
+		label?: string;
+		completeText?: string;
+		asOf?: number;
+	} = $props();
+	let now = $state(untrack(() => asOf ?? Date.now()));
 
 	onMount(() => {
+		const mountedAt = performance.now();
 		const timer = window.setInterval(() => {
-			now = Date.now();
+			now = asOf === undefined ? Date.now() : asOf + performance.now() - mountedAt;
 		}, 1000);
 		return () => window.clearInterval(timer);
 	});
@@ -15,7 +28,7 @@
 	const parts = $derived.by(() => {
 		const targetTime = new Date(target).getTime();
 		const delta = Number.isFinite(targetTime) ? Math.max(0, targetTime - now) : 0;
-		const totalSeconds = Math.floor(delta / 1000);
+		const totalSeconds = Math.ceil(delta / 1000);
 
 		return {
 			days: Math.floor(totalSeconds / 86400),
@@ -29,17 +42,10 @@
 	const pad = (value: number) => String(value).padStart(2, '0');
 </script>
 
-<div
-	class:compact
-	class="border border-line bg-canvas px-4 py-4"
-	aria-label="Countdown to the next build"
->
+<div class:compact class="border border-line bg-canvas px-4 py-4" aria-label={label}>
 	{#if parts.complete}
 		<p class="font-display text-xl font-semibold text-accent uppercase">
-			Build start reached<BlinkingCursor />
-		</p>
-		<p class="mt-2 text-[13px] text-muted">
-			The organiser controls registration separately. This countdown never opens it automatically.
+			{completeText}<BlinkingCursor />
 		</p>
 	{:else}
 		<div

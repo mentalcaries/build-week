@@ -3,14 +3,16 @@
 	import { resolve } from '$app/paths';
 	import BlinkingCursor from '#lib/components/ui/BlinkingCursor.svelte';
 	import Notice from '#lib/components/ui/Notice.svelte';
-	import { buildWeek } from '#lib/services/mock-build-week.svelte.js';
+	import type { Registration } from '#lib/services/management.js';
 	import type { EntryType } from '#lib/types.js';
 
 	let {
 		compact = false,
+		registerIndividual,
 		onregistered
 	}: {
 		compact?: boolean;
+		registerIndividual: Registration['registerIndividual'];
 		onregistered?: () => void;
 	} = $props();
 
@@ -22,17 +24,24 @@
 	let formError = $state('');
 	let success = $state(false);
 	let registeredTeam = $state('');
+	let saving = $state(false);
 
-	function submit(event: SubmitEvent) {
+	async function submit(event: SubmitEvent) {
 		event.preventDefault();
+		if (saving) return;
 		errors = {};
 		formError = '';
 
-		const result = buildWeek.registerIndividual({
-			name,
-			email,
-			entryType: mode,
-			teamName
+		saving = true;
+		const result = await Promise.resolve(
+			registerIndividual({
+				name,
+				email,
+				entryType: mode,
+				teamName
+			})
+		).finally(() => {
+			saving = false;
 		});
 
 		if (!result.ok) {
@@ -41,10 +50,7 @@
 			return;
 		}
 
-		registeredTeam =
-			result.teamId !== undefined
-				? (buildWeek.teams.find((team) => team.id === result.teamId)?.name ?? '')
-				: '';
+		registeredTeam = result.teamName ?? teamName.trim();
 		success = true;
 		name = '';
 		email = '';
@@ -78,10 +84,6 @@
 				register with the same team name so the organiser can keep the team together.
 			{/if}
 		</p>
-		<div class="mt-5 border border-line bg-canvas px-4 py-3 text-[13px] leading-relaxed text-muted">
-			<span class="text-secondary">// prototype</span> This registration is saved only in this browser.
-			No email was sent.
-		</div>
 		<button type="button" class="btn btn-secondary mt-5" onclick={resetForm}>
 			Register someone else <CornerDownRight size={14} aria-hidden="true" />
 		</button>
@@ -212,7 +214,7 @@
 			{/if}
 		</div>
 
-		<button type="submit" class="btn btn-primary mt-5 w-full">
+		<button type="submit" class="btn btn-primary mt-5 w-full" disabled={saving}>
 			Register <CornerDownRight size={14} strokeWidth={2} aria-hidden="true" />
 		</button>
 

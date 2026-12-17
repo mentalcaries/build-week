@@ -8,6 +8,20 @@
       "when": 1797344732562,
       "tag": "0000_useful_marauders",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797456680604,
+      "tag": "0001_event_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797463387367,
+      "tag": "0002_registration_schedule",
+      "breakpoints": true
     }
   ]
 }

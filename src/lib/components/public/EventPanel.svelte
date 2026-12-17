@@ -7,7 +7,8 @@
 	import { eventCopy, resolvePublicState } from '#lib/content/events.js';
 	import { zonedDateTimeToDate } from '#lib/utils/format.js';
 
-	let { event }: { event: EventConfig } = $props();
+	let { event, showSubmissions = true }: { event: EventConfig; showSubmissions?: boolean } =
+		$props();
 	const viewState = $derived(resolvePublicState(event));
 	const content = $derived(eventCopy(event, viewState));
 	const countdownTarget = $derived(
@@ -44,10 +45,14 @@
 			</div>
 			<p class="mt-4 text-[14px] leading-relaxed text-muted">{content.panel.explanation}</p>
 		{:else}
-			<p class="mt-4 text-[14px] leading-relaxed text-muted">{content.panel.explanation}</p>
+			<p class="mt-4 text-[14px] leading-relaxed text-muted">
+				{!showSubmissions && content.panel.action === 'access'
+					? 'Registration is closed for this event.'
+					: content.panel.explanation}
+			</p>
 		{/if}
 
-		{#if content.panel.action === 'access'}
+		{#if content.panel.action === 'access' && showSubmissions}
 			<a href={resolve('/(site)/access')} class="btn btn-primary mt-6 w-full">
 				Get my submission link <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
 			</a>
@@ -64,12 +69,18 @@
 		{:else if viewState === 'upcoming' || viewState === 'tba'}
 			<div class="mt-6 border border-line bg-canvas px-4 py-3">
 				<p class="machine-label mb-1">
-					{viewState === 'upcoming' && event.buildStart ? 'Registration opens soon' : 'Stay tuned'}
+					{event.registrationState === 'closed'
+						? 'Registration closed'
+						: viewState === 'upcoming' && event.buildStart
+							? 'Registration opens soon'
+							: 'Stay tuned'}
 				</p>
 				<p class="text-[13px] text-muted">
-					{viewState === 'upcoming' && event.buildStart
-						? 'Check back soon to register your team or join individually.'
-						: 'Registration details will follow when the next event is announced.'}
+					{event.registrationState === 'closed'
+						? 'This event is no longer accepting registrations.'
+						: viewState === 'upcoming' && event.buildStart
+							? 'Check back soon to register your team or join individually.'
+							: 'Registration details will follow when the next event is announced.'}
 				</p>
 			</div>
 		{/if}

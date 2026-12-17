@@ -29,7 +29,21 @@
 	{@render children()}
 {:else if buildWeek.adminSession}
 	<div class="flex min-h-screen flex-col bg-canvas">
-		<AdminHeader />
+		<AdminHeader {buildWeek} email={buildWeek.adminSession.email}>
+			{#snippet signOut(Icon)}
+				<button
+					type="button"
+					class="inline-flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-danger"
+					aria-label="Sign out"
+					onclick={() => {
+						buildWeek.signOutAdmin();
+						void goto(resolve('/admin/login'), { replace: true });
+					}}
+				>
+					<Icon size={12} aria-hidden="true" /> <span class="hidden sm:inline">Sign out</span>
+				</button>
+			{/snippet}
+		</AdminHeader>
 		<AdminNav />
 		{#if buildWeek.event.completedAt}
 			<div
@@ -47,12 +61,11 @@
 				class="shell flex flex-col gap-2 py-4 text-[11px] tracking-[0.1em] text-muted uppercase sm:flex-row sm:items-center sm:justify-between"
 			>
 				<span>BUILD WEEK / ORGANISER CONSOLE</span>
-				<span>FRONTEND PROTOTYPE / LOCAL DATA</span>
 			</div>
 		</footer>
 	</div>
 {:else}
 	<div class="flex min-h-screen items-center justify-center bg-canvas">
-		<p class="machine-label">restoring.admin_session_</p>
+		<p class="machine-label">Opening organiser console…</p>
 	</div>
 {/if}

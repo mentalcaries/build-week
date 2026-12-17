@@ -1,5 +1,5 @@
 import type { EventConfig, PublicEventState } from '#lib/types.js';
-import { formatEventDate } from '#lib/utils/format.js';
+import { formatEventDate, formatEventDateTime } from '#lib/utils/format.js';
 
 export interface EventPanelCopy {
 	heading: string;
@@ -38,7 +38,7 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 		}
 	},
 	upcoming: {
-		status: '○ NEXT BUILD / SCHEDULED PREVIEW',
+		status: '○ NEXT BUILD / COMING SOON',
 		headline: 'NEXT BUILD.\nCOMING\nSOON_',
 		introduction:
 			'A week to build something of your own, together. The next Build Week is on its way.',
@@ -49,7 +49,8 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 		filename: 'event.pending',
 		panel: {
 			heading: 'The next build starts in',
-			explanation: 'The countdown uses the build start date and time saved by the organiser.',
+			explanation:
+				'Dates and registration details will appear here when the next event is announced.',
 			action: 'none'
 		}
 	},
@@ -82,8 +83,7 @@ const copy: Record<PublicEventState, Omit<EventPageCopy, 'dates'>> = {
 		filename: 'event.running',
 		panel: {
 			heading: 'Already registered?',
-			explanation:
-				'Registered team members can request a private submission link by email. No account or password needed.',
+			explanation: 'Use the email address you registered with to access your team’s submission.',
 			action: 'access'
 		}
 	},
@@ -145,8 +145,8 @@ export function eventCopy(
 			heading:
 				state === 'upcoming' && !event.buildStart ? 'No event scheduled yet' : base.panel.heading,
 			explanation:
-				state === 'upcoming' && !event.buildStart
-					? 'Dates and registration details will appear here when the next event is announced.'
+				state === 'upcoming' && event.buildStart
+					? `Kickoff: ${formatEventDateTime(event.buildStart, event.timezone)} (${event.timezone})`
 					: base.panel.explanation
 		}
 	};

@@ -1,5 +1,7 @@
 import type { PublicEventState } from '#lib/types.js';
 
+export const EVENT_TIME_ZONE = 'America/New_York';
+
 function timeZoneParts(date: Date, timeZone: string) {
 	const parts = new Intl.DateTimeFormat('en-US', {
 		timeZone,
@@ -32,7 +34,7 @@ export function zonedDateTimeToDate(value: string, timeZone = 'UTC'): Date | nul
 	const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
 	if (!match) return null;
 
-	const [, year, month, day, hour, minute, second = '0'] = match;
+	const [, year, month, day, hour, minute, second = '00'] = match;
 	const desiredWallClock = Date.UTC(
 		Number(year),
 		Number(month) - 1,
@@ -41,6 +43,9 @@ export function zonedDateTimeToDate(value: string, timeZone = 'UTC'): Date | nul
 		Number(minute),
 		Number(second)
 	);
+	const requested = `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+	// Date.UTC rolls invalid calendar values forward instead of rejecting them.
+	if (new Date(desiredWallClock).toISOString().slice(0, 19) !== requested) return null;
 
 	// For an ambiguous fall-back time, this converges on the earlier of the two
 	// occurrences. A nonexistent spring-forward time fails the round-trip below.
@@ -72,6 +77,13 @@ export function zonedDateTimeToDate(value: string, timeZone = 'UTC'): Date | nul
 	);
 
 	return finalWallClock === desiredWallClock ? date : null;
+}
+
+export function eventDateInput(value: string, timezone: string): string {
+	const date = zonedDateTimeToDate(value, timezone);
+	if (!date) return '';
+	const { year, month, day, hour, minute, second } = timeZoneParts(date, EVENT_TIME_ZONE);
+	return `${year}-${month}-${day}T${hour}:${minute}${second === '00' ? '' : `:${second}`}`;
 }
 
 export function formatEventDate(value: string, timezone = 'UTC'): string {

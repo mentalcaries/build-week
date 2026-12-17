@@ -300,7 +300,16 @@ test('renders the canonical competition rules and versioned link', async ({ page
 	await expect(page.getByRole('heading', { name: 'Competition rules' })).toBeVisible();
 });
 
+test('explains the roster deadline and hides team changes after kickoff', async ({ page }) => {
+	await page.clock.setFixedTime(new Date('2027-01-12T17:00:00Z'));
+	await signInAsOrganiser(page);
+	await page.goto('/admin/teams/team-orbit');
+	await expect(page.getByText(/Rosters closed 24 hours before kickoff/)).toBeVisible();
+	await expect(page.getByRole('button', { name: /Add to team/i })).toHaveCount(0);
+});
+
 test('allows an organiser to add to a self-organised team directly', async ({ page }) => {
+	await page.clock.setFixedTime(new Date('2027-01-01T17:00:00Z'));
 	await signInAsOrganiser(page);
 	await page.goto('/admin/teams/team-orbit');
 
