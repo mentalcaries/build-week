@@ -6,7 +6,8 @@ A week-long competition where teams of students and graduates have the opportuni
 
 For each event, we will provide a theme or general prompt, and teams will plan and build a project around it.
 
-Build Week is an opportunity to put your skills into practice, work in a collaborative engineering environment and build something that you can be proud to showcase in your portfolio.
+
+ an opportunity to put your skills into practice, work in a collaborative engineering environment and build something that you can be proud to showcase in your portfolio.
 
 ## Who can participate?
 

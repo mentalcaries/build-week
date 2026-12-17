@@ -86,8 +86,8 @@
 			</h1>
 
 			<p class="hero-lede">
-				Build Week is one week to plan, build, and ship a real MVP. Use AI as a tool you direct and
-				question. You and your team still stand behind every decision.
+			Build Week is a week-long community competition for TripleTen students and graduates. Team up,
+			get creative, and turn an idea into a working product you can ship.
 			</p>
 
 			<div class="hero-actions">
