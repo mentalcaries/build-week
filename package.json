@@ -15,7 +15,7 @@
 		"dev:prototype": "vite dev --config vite.prototype.config.ts",
 		"build:prototype": "vite build --config vite.prototype.config.ts",
 		"preview:prototype": "vite preview --config vite.prototype.config.ts",
-		"deploy": "tsx scripts/verify-worker-secrets.ts .env.worker && pnpm build && pnpm exec cf deploy --secrets-file .env.worker",
+		"deploy": "tsx scripts/verify-worker-secrets.ts .env.worker && pnpm build && pnpm exec cf deploy --prebuilt --secrets-file .env.worker",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",

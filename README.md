@@ -250,11 +250,12 @@ runtime variables (production `DATABASE_URL` on the pooled host, a production
 pnpm exec cf auth login
 pnpm exec tsx scripts/verify-worker-secrets.ts .env.worker   # rejects extra/missing/invalid keys
 pnpm build
-pnpm exec cf deploy --secrets-file .env.worker
+pnpm exec cf deploy --prebuilt --secrets-file .env.worker
 ```
 
-`pnpm deploy` runs the same validation, then the build and deploy, using
-`.env.worker`. The validation script refuses unexpected keys (such as
+`pnpm run deploy` runs the same validation, then the build and deploy, using
+`.env.worker`. `--prebuilt` reuses the SvelteKit build output and skips the
+Cloudflare CLI's own build step. The validation script refuses unexpected keys (such as
 `DATABASE_DIRECT_URL` or `INITIAL_ADMIN_EMAIL`), missing variables, and placeholders,
 and never prints secret values. Alternatively set the five runtime variables
 individually with
@@ -262,10 +263,13 @@ individually with
 Add the custom domain in `cloudflare.config.ts` (`worker.domains`) or the Cloudflare
 dashboard.
 
-For Cloudflare Workers Builds, use `pnpm build` as the build command and
-`pnpm exec cf deploy` as the deploy command, with the five runtime secrets configured
-in Cloudflare (or a CI-only secrets file containing only those five values passed to
-`--secrets-file`, never the local `.env`). External CI needs a scoped
+For Cloudflare Workers Builds, set the build command to `pnpm build` and the
+deploy command to `pnpm exec cf deploy --prebuilt`. Pushes to the connected
+production branch trigger this build and deploy. Configure the five secrets as
+Worker runtime secrets; the dashboard's build variables are separate. If the
+existing Worker only serves static assets and runtime secrets are unavailable
+in the dashboard, run the local deployment above once to deploy the Worker
+code with its secrets. External CI needs a scoped
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; these are deployment credentials,
 never browser variables.
 
